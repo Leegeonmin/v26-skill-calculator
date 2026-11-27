@@ -294,9 +294,11 @@ export default function HomeView({
 
   const primaryWidgets: HomeWidget[] = [
     HOME_WIDGET_SECTIONS[0].widgets[0],
+    HOME_WIDGET_SECTIONS[0].widgets[3],
+    HOME_WIDGET_SECTIONS[1].widgets[2],
+    HOME_WIDGET_SECTIONS[1].widgets[3],
     HOME_WIDGET_SECTIONS[1].widgets[0],
     HOME_WIDGET_SECTIONS[0].widgets[2],
-    HOME_WIDGET_SECTIONS[0].widgets[3],
   ];
 
   useEffect(() => {

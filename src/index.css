@@ -15676,6 +15676,12 @@ input {
     padding: 12px 10px;
   }
 
+  .home-primary-grid .home-widget:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - 8px) / 2);
+  }
+
   .home-primary-grid .home-widget-icon {
     width: 48px;
     height: 48px;
@@ -15687,7 +15693,12 @@ input {
     height: 26px;
   }
 
-  .home-primary-grid .home-widget-copy span:last-child,
+  .home-primary-grid .home-widget-copy span:last-child {
+    display: block;
+    font-size: 0.72rem;
+    line-height: 1.35;
+  }
+
   .home-all-tools .home-widget-copy span:last-child {
     display: none;
   }
