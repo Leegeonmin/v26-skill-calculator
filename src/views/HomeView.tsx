@@ -1,5 +1,4 @@
 import { IconGlyph } from "../components/AppChrome";
-import { KakaoAdFitPcTopTripleBanner } from "../components/KakaoAdFitFixedBanner";
 import { useEffect, useState, type CSSProperties } from "react";
 import { getGameDataSet } from "../data/gameData";
 import { SKILL_GRADE_COLORS, SKILL_GRADE_DARK_COLORS } from "../data/uiColors";
@@ -56,13 +55,6 @@ const HOME_WIDGET_SECTIONS: HomeWidgetSection[] = [
         title: "라인업 스킬",
         description: "타자/투수 라인업 9명의 스킬을 저장하고, 이후 필요한 선수만 열어서 수정합니다.",
         meta: "DECK SKILL",
-      },
-      {
-        view: "skillQuiz",
-        icon: "quiz",
-        title: "스잘알 챌린지",
-        description: "3점차 스킬 조합 중 더 높은 쪽을 8초 안에 맞힙니다.",
-        meta: "SKILL QUIZ",
       },
       {
         view: "trainingRedistribution",
@@ -355,19 +347,8 @@ export default function HomeView({
           <span key={index} style={{ "--particle-index": index } as CSSProperties} />
         ))}
       </div>
-      <button
-        type="button"
-        className="home-skill-quiz-cta"
-        onClick={() => onSelectView("skillQuiz")}
-      >
-        <span className="home-skill-quiz-cta-kicker">이번 주 시즌 도전</span>
-        <strong>스잘알 챌린지</strong>
-        <span>3점차 스킬 조합을 8초 안에 맞히기</span>
-        <em>바로 도전</em>
-      </button>
       <section className="home-dashboard" aria-label="주요 도구">
         <div className="home-primary-panel">
-          <KakaoAdFitPcTopTripleBanner enabled />
           <div className="home-primary-grid">
             {primaryWidgets.map((widget) => (
               <button
