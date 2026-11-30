@@ -8,11 +8,6 @@ const KAKAO_ADFIT_MOBILE_TOP_UNIT = "DAN-mzOAh4ii66DEoLwq";
 const KAKAO_ADFIT_MOBILE_MID_UNIT = "DAN-dEaKCISEB3UejEIK";
 const KAKAO_ADFIT_MOBILE_RESULT_UNIT = "DAN-ufyRY1ZyXA1FMu6d";
 const KAKAO_ADFIT_SKILL_SCORE_UNIT = "DAN-Y4fem4VHDrVfc6P3";
-const KAKAO_ADFIT_PC_TOP_UNITS = [
-  "DAN-wgEEvq8xMIF8IePY",
-  "DAN-vkuJvjZPyux3QQoh",
-  "DAN-ephNLvlCbInhQxvW",
-];
 let adFitScriptRefreshFrame: number | null = null;
 
 type KakaoAdFitFixedBannerProps = {
@@ -210,22 +205,3 @@ export function KakaoAdFitMobileResultBanner({ enabled }: KakaoAdFitFixedBannerP
   );
 }
 
-export function KakaoAdFitPcTopTripleBanner({ enabled }: KakaoAdFitFixedBannerProps) {
-  useKakaoAdFitScript(enabled);
-
-  if (!enabled) return null;
-
-  return (
-    <aside className="kakao-adfit-pc-top-row" aria-label="광고">
-      {KAKAO_ADFIT_PC_TOP_UNITS.map((adUnit, index) => (
-        <KakaoAdFitIns
-          key={adUnit}
-          adUnit={adUnit}
-          width={320}
-          height={200}
-          slot={`pc_top_${index + 1}`}
-        />
-      ))}
-    </aside>
-  );
-}

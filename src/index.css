@@ -559,15 +559,6 @@ select {
   display: none;
 }
 
-.kakao-adfit-pc-top-row {
-  display: none;
-}
-
-.kakao-adfit-pc-top-row .kakao_ad_area {
-  width: 320px;
-  height: 200px;
-}
-
 @media (min-width: 1440px) {
   .kakao-adfit-side-banner {
     display: flex;
@@ -581,18 +572,6 @@ select {
 
   .kakao-adfit-pc-fixed-banner {
     display: flex;
-  }
-}
-
-@media (min-width: 1100px) {
-  .kakao-adfit-pc-top-row {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 320px));
-    justify-content: center;
-    gap: clamp(16px, 2vw, 32px);
-    width: 100%;
-    min-height: 200px;
-    margin: 0 0 18px;
   }
 }
 
@@ -10290,8 +10269,7 @@ input {
 }
 
 @media (min-width: 941px) {
-  .app-body:has(.home-stage),
-  .app-body:has(.kakao-adfit-pc-top-row) {
+  .app-body:has(.home-stage) {
     padding-top: 12px;
   }
 }

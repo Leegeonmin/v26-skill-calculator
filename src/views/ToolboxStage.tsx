@@ -3,7 +3,6 @@ import type { Dispatch, ReactNode, SetStateAction } from "react";
 import {
   KakaoAdFitMobileMidBanner,
   KakaoAdFitMobileResultBanner,
-  KakaoAdFitPcTopTripleBanner,
   KakaoAdFitSkillScoreBanner,
 } from "../components/KakaoAdFitFixedBanner";
 import CalculatorView from "./CalculatorView";
@@ -419,7 +418,6 @@ export default function ToolboxStage({
 
   return (
     <div className={`main-stage tool-page ${pageClassName}`}>
-      <KakaoAdFitPcTopTripleBanner enabled />
       <div className="page-toolbar tool-page-hero">
         <div className="page-title-block">
           <span className="page-kicker">{pageKicker}</span>
