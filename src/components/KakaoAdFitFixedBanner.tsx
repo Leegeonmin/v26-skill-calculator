@@ -111,7 +111,7 @@ export default function KakaoAdFitFixedBanner({
       />
       {showSide && (
         <KakaoAdFitSlot
-          className="kakao-adfit-inline-side-banner kakao-adfit-inline-side-banner-left"
+          className="kakao-adfit-side-banner kakao-adfit-side-banner-left"
           adUnit={KAKAO_ADFIT_SIDE_UNIT}
           width={160}
           height={600}

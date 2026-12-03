@@ -559,7 +559,7 @@ select {
   display: none;
 }
 
-@media (min-width: 1440px) {
+@media (min-width: 1600px) {
   .kakao-adfit-side-banner {
     display: flex;
   }
