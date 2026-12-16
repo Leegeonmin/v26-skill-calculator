@@ -1,0 +1,225 @@
+/* Shared tool surfaces and keyboard navigation */
+.app-bg {
+  --ui-blue: #2165c9;
+  --ui-soft: #eff5ff;
+  --ui-shadow: 0 4px 16px rgb(28 50 88 / 5%);
+}
+.app-bg[data-theme="dark"] {
+  --ui-blue: #92bcff;
+  --ui-soft: #1c2b42;
+  --ui-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+}
+.app-bg :is(button, input, select, summary, a):focus-visible {
+  outline: 3px solid #4387e5;
+  outline-offset: 2px;
+}
+.app-bg :is(button, input, select, summary) { scroll-margin-block: 108px; }
+.app-bg .site-header { box-shadow: 0 2px 12px rgb(26 51 85 / 5%); }
+.app-bg .tool-page::before { display: none; }
+.app-bg .tool-page :is(.panel, .tool-page-hero, .input-config-card, .skill-select, .mobile-calc-builder, .mobile-live-summary) {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--ui-shadow);
+}
+.app-bg .tool-page :is(.toggle-btn, .ghost-btn, select, .skill-search-wrap input) {
+  border-radius: 11px;
+}
+.app-bg .tool-page .toggle-btn.active {
+  background: var(--text);
+  color: var(--panel);
+  border-color: var(--text);
+  box-shadow: none;
+}
+.app-bg .tool-page .page-title-block h1 { font-size: clamp(24px, 2vw, 32px); }
+.app-bg .tool-page .page-kicker { color: var(--ui-blue); }
+.app-bg .tool-page .control-section { border-color: var(--line); }
+body.adfit-unavailable.has-fixed-adfit-ad { padding-bottom: 0; }
+body.adfit-unavailable aside[class*="kakao-adfit-"]:not(:has(iframe)) { display: none; }
+body.has-fixed-adfit-ad:not(.adfit-unavailable) { padding-bottom: calc(114px + env(safe-area-inset-bottom)); }
+
+/* Calculator */
+.app-body:has(.calculator-page) { padding-top: 20px; }
+.calculator-page .calculator-shell { gap: 16px; min-width: 0; }
+.calculator-page .calculator-layout { gap: 18px; }
+.calculator-page .calculator-config-card { padding: 18px 20px; }
+.calculator-page .calculator-config-card::after { content: none; }
+.calculator-page .skill-search-wrap { margin-bottom: 0; }
+.calculator-page .skill-result-list .skill-option,
+.calculator-page .mobile-skill-search-option { word-break: keep-all; overflow-wrap: anywhere; }
+.calculator-page .calculator-config-card .control-section { gap: 0; }
+.calculator-config-card .panel-head, .calc-search-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 12px;
+}
+.calculator-config-card h1 { font-size: 22px; margin: 0; letter-spacing: -.045em; }
+.calculator-page .control-reset-row { margin: 0; width: auto; }
+.calculator-page .control-reset-btn {
+  min-width: 0;
+  min-height: 36px;
+  width: auto;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 6px 10px;
+  background: transparent;
+  border-color: var(--line);
+}
+.calculator-page .control-row {
+  display: grid;
+  grid-template-columns: 4fr 6fr;
+  gap: 16px;
+  margin: 0;
+}
+.app-bg .calculator-page .calculator-config-card .control-section {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  box-shadow: none;
+}
+.calculator-page .control-section label {
+  display: block;
+  margin: 0 0 7px;
+  font-size: 13px;
+  letter-spacing: -.02em;
+}
+.calculator-page .control-section .toggle-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 3px;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--bg);
+}
+.calculator-page .control-section .toggle-row-cards { grid-template-columns: repeat(5, minmax(0,1fr)); }
+.calculator-page .control-section .toggle-btn {
+  font-size: 14px;
+  min-width: 0;
+  padding: 0;
+  min-height: 37px;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  letter-spacing: -.035em;
+}
+.calculator-page .card-label-short { display: none; }
+.calculator-page .skill-grid { gap: 12px; }
+.calculator-page .skill-col .skill-select { min-height: 0; padding: 14px; }
+.calculator-page .skill-select-head { margin-bottom: 12px; }
+.calculator-page .skill-slot-badge, .calculator-page .skill-score-pill, .calc-search-head span {
+  color: var(--ui-blue);
+  background: var(--ui-soft);
+  border: 0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.calculator-page .skill-slot-badge { width: 26px; height: 26px; }
+.calculator-page .skill-search-wrap input {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  min-height: 42px;
+}
+.calculator-page .skill-select .selected-skill-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: center;
+  padding: 0;
+  margin: 8px 0;
+  border: 0;
+  background: transparent;
+  min-height: 48px;
+}
+.calculator-page .selected-skill-row .skill-grade-text {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.calculator-page :is(.mobile-current-skill-item, .selected-skill-row) select {
+  width: 76px;
+  height: 38px;
+  min-height: 38px;
+  color: var(--text);
+  background: var(--panel);
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  font-weight: 700;
+  font-size: 14px;
+}
+.calculator-page .skill-select .skill-result-list,
+.calculator-page .mobile-calc-search-results {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  gap: 2px;
+  padding: 6px 0 0;
+  margin: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.calculator-page .skill-select .skill-result-list { min-height: 245px; max-height: 32vh; }
+.calculator-page .skill-result-list .skill-option, .calculator-page .mobile-skill-search-option {
+  font-size: 14px;
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 8px;
+  background: transparent;
+  text-align: left;
+  line-height: 1.4;
+}
+.calculator-page .skill-result-list .skill-option:is(:hover,.selected),
+.calculator-page .mobile-skill-search-option:hover,
+.calculator-page .control-section .toggle-btn:not(.active):hover { background: var(--ui-soft); }
+@media (min-width: 901px) and (max-width: 1260px) {
+  .calculator-page .card-label-full { display: none; }
+  .calculator-page .card-label-short { display: inline; }
+}
+@media (max-width: 900px) {
+  body.has-fixed-adfit-ad:not(.adfit-unavailable) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+  .app-body:has(.calculator-page) { padding-top: 0; }
+  .adfit-unavailable .app-body:has(.calculator-page) { padding-top: 12px; }
+  .calculator-page .calculator-shell, .calculator-page .calculator-layout { gap: 12px; }
+  .calculator-page .calculator-config-card { padding: 12px 14px 14px; }
+  .calculator-config-card .panel-head { margin-bottom: 8px; }
+  .calculator-config-card h1 { font-size: 19px; }
+  .calculator-page .control-row { grid-template-columns: 1fr; gap: 7px; }
+  .calculator-page .control-section label { position: absolute; clip-path: inset(50%); }
+  .calculator-page .control-section .toggle-btn { min-height: 38px; }
+  .calculator-page .mobile-calc-builder, .calculator-page .mobile-live-summary {
+    padding: 15px;
+    margin: 0;
+  }
+  .calculator-page .kakao-adfit-mobile-mid-banner { margin: 0 auto; }
+  .calc-search-head { margin: 0; font-size: 16px; }
+  .calc-search-head span { padding: 5px 10px; }
+  .calculator-page .mobile-calc-search { min-width: 0; }
+  .calculator-page .mobile-calc-search input { font-size: 16px; }
+  .calculator-page .mobile-calc-search-results { max-height: 196px; }
+  .calculator-page .mobile-current-skill-copy { min-width: 0; }
+  .calculator-page .mobile-skill-search-option {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .calculator-page .mobile-skill-search-option span:last-child { color: var(--ui-blue); font-size: 17px; }
+  .calculator-page .mobile-current-skill-item { gap: 6px; padding: 6px 0; }
+  .calculator-page .mobile-current-skill-copy { flex: 1; display: block; }
+  .calculator-page .mobile-current-skill-copy strong { white-space: normal; overflow-wrap: anywhere; }
+  .calculator-page .mobile-current-skill-remove { width: 36px; height: 36px; }
+  .calculator-page .mobile-current-skill-item b { font-size: 14px; }
+}
+@media (max-width: 540px) {
+  .calculator-page .card-label-full { display: none; }
+  .calculator-page .card-label-short { display: inline; }
+}

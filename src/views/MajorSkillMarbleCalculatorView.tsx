@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import SkillSelect from "../components/SkillSelect";
-import {
-  KakaoAdFitMobileMidBanner,
-  KakaoAdFitSkillScoreBanner,
-} from "../components/KakaoAdFitFixedBanner";
+import "./MajorMarble.css";
+import { SkillRow, SkillPicker, ScoreHero } from "../components/SkillTools";
+import { KakaoAdFitSkillScoreBanner, KakaoAdFitMobileMidBanner } from "../components/KakaoAdFitFixedBanner";
 import type {
   CalculatorMode,
   CardType,
@@ -15,7 +13,6 @@ import type {
   StarterHand,
 } from "../types";
 import type { GameDataSet } from "../data/gameData";
-import { SKILL_GRADE_COLORS, SKILL_GRADE_DARK_COLORS } from "../data/uiColors";
 import { getDefaultLevels, getSkillLevelOptions } from "../lib/toolboxHelpers";
 import { normalizeSkillBaseName } from "../utils/skillChangeRollCore";
 import {
@@ -188,69 +185,6 @@ function getSlotData(input: {
   };
 }
 
-function CandidateList({ title, items }: { title: string; items: CandidateSkill[] }) {
-  return (
-    <section className="major-marble-list-section">
-      <div className="major-marble-list-head">
-        <h3>{title}</h3>
-        <span>{items.length.toLocaleString("ko-KR")}개</span>
-      </div>
-      <div className="major-marble-list">
-        {items.length === 0 ? (
-          <p className="major-marble-empty">해당 스킬이 없습니다.</p>
-        ) : (
-          items.map(({ skill, score }) => {
-            const color = SKILL_GRADE_COLORS[skill.grade] ?? "var(--text)";
-            const darkColor = SKILL_GRADE_DARK_COLORS[skill.grade] ?? "var(--text)";
-
-            return (
-              <div key={skill.id} className="major-marble-row">
-                <strong
-                  className="skill-grade-text"
-                  style={
-                    {
-                      "--skill-grade-color": color,
-                      "--skill-grade-dark-color": darkColor,
-                    } as import("react").CSSProperties
-                  }
-                >
-                  {skill.name}
-                </strong>
-                <span>{formatScore(score)}</span>
-              </div>
-            );
-          })
-        )}
-      </div>
-    </section>
-  );
-}
-
-function LevelSelect({
-  label,
-  level,
-  levelOptions,
-  onChange,
-}: {
-  label: string;
-  level: SkillLevel;
-  levelOptions: SkillLevel[];
-  onChange: (level: SkillLevel) => void;
-}) {
-  return (
-    <label className="skill-marble-inline-level">
-      {label}
-      <select value={level} onChange={(event) => onChange(Number(event.target.value) as SkillLevel)}>
-        {levelOptions.map((item) => (
-          <option key={item} value={item}>
-            Lv.{item}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
 export default function MajorSkillMarbleCalculatorView({
   mode,
   cardType,
@@ -279,7 +213,12 @@ export default function MajorSkillMarbleCalculatorView({
   onPitcherStaminaRangeChange,
   onCardTypeChange,
 }: MajorSkillMarbleCalculatorViewProps) {
-  const [changeSlot, setChangeSlot] = useState<ChangeSlot>(1);
+  const [preferredSlot, setPreferredSlot] = useState<ChangeSlot>(1);
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = "전구갈이 | CPBV LAB";
+    return () => { document.title = previousTitle; };
+  }, []);
   const [tableSetterRunRange, setTableSetterRunRange] =
     useState<HitterTableSetterRunRange>("142-plus");
   const [fiveToolRange, setFiveToolRange] = useState<HitterFiveToolRange>("275-299");
@@ -333,6 +272,13 @@ export default function MajorSkillMarbleCalculatorView({
     skillPool,
   ]);
 
+  const slots = [
+    { number: 1, id: resolvedSkill1, skill: selectedSkillMeta.skill1, level: level1, choose: setSkill1, setLevel: setLevel1 },
+    { number: 2, id: resolvedSkill2, skill: selectedSkillMeta.skill2, level: level2, choose: setSkill2, setLevel: setLevel2 },
+    { number: 3, id: resolvedSkill3, skill: selectedSkillMeta.skill3, level: level3, choose: setSkill3, setLevel: setLevel3 },
+  ] as const;
+  const changeSlot = slots[preferredSlot - 1].skill?.grade === "major"
+    ? preferredSlot : slots.find(slot => slot.skill?.grade === "major")?.number ?? 1;
   const changeSlotData = getSlotData({
     slot: changeSlot,
     selectedSkillMeta,
@@ -396,25 +342,20 @@ export default function MajorSkillMarbleCalculatorView({
   const lowerSkills = candidates
     .filter((candidate) => candidate.score < (currentScore ?? 0))
     .sort((a, b) => b.score - a.score || a.skill.name.localeCompare(b.skill.name));
-  const battingSideLabel =
-    hitterBattingSide === "switch" ? "양타" : hitterBattingSide === "left" ? "좌타" : "우타";
-
+  const [preferLower, setPreferLower] = useState(false);
+  const lower = lowerSkills.length > 0 && (preferLower || higherSkills.length === 0);
+  const shown = lower ? lowerSkills : higherSkills;
+  const upPercent = candidates.length ? 100 * higherSkills.length / candidates.length : 0;
+  const maxDelta = Math.max(0.01, ...candidates.map(item => Math.abs(item.score - (currentScore ?? 0))));
+  const hand = mode === "hitter" ? {left:"좌타",right:"우타",switch:"양타"}[hitterBattingSide]
+    : starterHand === "left" ? "좌투" : "우투";
+  const conditions = mode === "hitter"
+    ? [HITTER_TABLE_SETTER_RUN_OPTIONS.find(o => o.value === tableSetterRunRange)?.label,
+       "5툴 " + HITTER_FIVE_TOOL_RANGE_OPTIONS.find(o => o.value === fiveToolRange)?.label]
+    : [PITCHER_STAMINA_RANGE_OPTIONS.find(o => o.value === pitcherStaminaRange)?.label];
   return (
-    <div className="major-marble-shell">
-      <section className="major-marble-hero">
-        <div>
-          <span>Major Marble</span>
-          <h2>메이저 스킬 마블 계산기</h2>
-          <p>스킬 3개를 입력하고, 그중 메이저 스킬 하나를 다른 메이저 후보와 비교합니다.</p>
-        </div>
-        <div className="major-marble-mode-note">
-          <strong>{changeSlotData.skill?.name ?? `${changeSlot}번 스킬 선택`}</strong>
-          <span>{currentScore == null ? "메이저 스킬 필요" : `${formatScore(currentScore)}점`}</span>
-          <small>후보는 Lv.{marbleResultLevel} 기준</small>
-        </div>
-      </section>
-
-      <section className="major-marble-controls">
+    <>
+      <section className="st-controls bulb-controls">
         <div className="control-section">
           <label>대상</label>
           <div className="toggle-row toggle-row-modes">
@@ -452,6 +393,9 @@ export default function MajorSkillMarbleCalculatorView({
           </div>
         </div>
 
+        <details>
+          <summary>세부 조건 <span>{[hand,...conditions].join(" · ")}</span></summary>
+          <div className="bulb-settings">
         <div className="control-section">
           <label>{mode === "hitter" ? "타석" : "투구손"}</label>
           {mode === "hitter" ? (
@@ -502,7 +446,7 @@ export default function MajorSkillMarbleCalculatorView({
           <div className="control-section">
             <label>지구력 구간</label>
             <select
-              className="skill-marble-filter-select"
+              className="skill-marble-filter-select" aria-label="지구력 구간"
               value={pitcherStaminaRange}
               onChange={(event) => onPitcherStaminaRangeChange(event.target.value as PitcherStaminaRange)}
             >
@@ -521,7 +465,7 @@ export default function MajorSkillMarbleCalculatorView({
               <label>선봉장 주루</label>
               <select
                 className="skill-marble-filter-select"
-                value={tableSetterRunRange}
+                aria-label="선봉장 주루" value={tableSetterRunRange}
                 onChange={(event) =>
                   setTableSetterRunRange(event.target.value as HitterTableSetterRunRange)
                 }
@@ -538,7 +482,7 @@ export default function MajorSkillMarbleCalculatorView({
               <label>5툴 주수</label>
               <select
                 className="skill-marble-filter-select"
-                value={fiveToolRange}
+                aria-label="5툴 주수" value={fiveToolRange}
                 onChange={(event) => setFiveToolRange(event.target.value as HitterFiveToolRange)}
               >
                 {HITTER_FIVE_TOOL_RANGE_OPTIONS.map((option) => (
@@ -550,102 +494,98 @@ export default function MajorSkillMarbleCalculatorView({
             </div>
           </>
         )}
+          </div>
+        </details>
       </section>
       <KakaoAdFitSkillScoreBanner enabled />
       <KakaoAdFitMobileMidBanner enabled />
-
-      <section className="major-marble-skill-panel">
-        <div className="major-marble-slot-tabs" aria-label="변경할 메이저 스킬 슬롯">
-          {[1, 2, 3].map((slot) => {
-            const slotData = getSlotData({
-              slot: slot as ChangeSlot,
-              selectedSkillMeta,
-              resolvedSkill1,
-              resolvedSkill2,
-              resolvedSkill3,
-              level1,
-              level2,
-              level3,
-            });
-            const canChange = slotData.skill?.grade === "major";
-
-            return (
-              <button
-                key={slot}
-                type="button"
-                className={`major-marble-slot-tab ${changeSlot === slot ? "active" : ""}`}
-                onClick={() => setChangeSlot(slot as ChangeSlot)}
-                disabled={!canChange}
-              >
-                <strong>{slot}번 변경</strong>
-                <span>{!canChange ? "메이저 아님" : changeSlot === slot ? "선택됨" : "선택 가능"}</span>
+      <div className="bulb-summary">
+        <ScoreHero label={currentScore == null ? "변경 대상" : changeSlot + "번 · " + changeSlotData.skill?.name}
+          value={currentScore == null ? "—" : formatScore(currentScore)}
+          note={currentScore == null ? "보유한 메이저 스킬을 선택해 주세요." :
+            "현재 Lv." + changeSlotData.level + " → 교체 후 Lv." + marbleResultLevel}>
+          <small>최대 상승</small>
+          <strong className="bulb-gain">{currentScore == null ? "—" : higherSkills.length
+            ? "+" + formatScore(higherSkills[0].score - currentScore) + "점" : "없음"}</strong>
+          {currentScore != null && <p>전체 후보 {candidates.length}개</p>}
+        </ScoreHero>
+      </div>
+      <div className="st-pair bulb-pair">
+        <section className="st-card">
+          <div className="st-row">
+            <h2>보유 스킬</h2>
+            {currentScore != null && <a className="bulb-jump" href="#bulb-results">후보 보기 ↓</a>}
+          </div>
+          <p className="st-hint">바꿀 메이저 스킬 옆의 전구를 켜세요.</p>
+          {slots.map(({ id, level, choose, setLevel, skill, number }) => {
+            const active = changeSlot === number && currentScore != null;
+            return <div className={"bulb-slot" + (active ? " lit" : "")} key={number}>
+              <button className="bulb-switch" disabled={skill?.grade !== "major"} aria-pressed={active}
+                aria-label={number + "번 " + (skill?.name ?? "스킬") + " 변경 대상으로 선택"}
+                onClick={() => { setPreferredSlot(number); setPreferLower(false); }}>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  {active && <path d="M12 1v1M3 4l1.5 1.5M21 4l-1.5 1.5M1 11h2M21 11h2"/>}
+                  <path fill={active ? "#ffcf37" : "none"} d="M9 17c0-3-3-3-3-7a6 6 0 1 1 12 0c0 4-3 4-3 7Z"/>
+                  <path d="M10 20h4M11 22h2"/>
+                </svg>{number}번
               </button>
-            );
+              <SkillRow index={number - 1} level={level} levels={skillLevelOptions}
+                setLevel={setLevel} score={gameData.scoreTable[id]?.[level]}>
+                <SkillPicker label={number + "번 스킬"} options={skillPool} value={id}
+                  exclude={slots.filter(other => other.number !== number).map(other => other.id)}
+                  change={next => {
+                    choose(next);
+                    if (skillPool.find(item => item.id === next)?.grade === "major") {
+                      setPreferredSlot(number);
+                      setPreferLower(false);
+                    }
+                  }} />
+              </SkillRow>
+            </div>;
           })}
-        </div>
-
-        <div className="skill-marble-skill-grid">
-          <div className="skill-marble-slot-card">
-            <SkillSelect
-              label="1번 스킬"
-              value={resolvedSkill1}
-              options={skillPool}
-              excludedSkillIds={[resolvedSkill2, resolvedSkill3]}
-              onChange={setSkill1}
-              metaText={mode === "hitter" ? `${battingSideLabel} 기준` : "스킬 선택"}
-              slotNumber={1}
-              collapseOnMobileAfterSelect
-            />
-            <LevelSelect label="1번 레벨" level={level1} levelOptions={skillLevelOptions} onChange={setLevel1} />
+          {candidates.length > 0 && <div className="bulb-distribution">
+            <div className="st-row"><b>후보 비율</b><small>동점 제외</small></div>
+            <div className="bulb-track"><div style={{width: upPercent + "%"}} /></div>
+            <div className="st-row">
+              <b className="st-positive">상승 {upPercent.toFixed(1)}%</b>
+              <b className="st-negative">하락 {(100-upPercent).toFixed(1)}%</b>
+            </div>
+            <small>후보 수 기준이며 실제 획득 확률과 다를 수 있어요.</small>
+          </div>}
+        </section>
+        <section className="st-card" id="bulb-results">
+          <div className="st-row"><h2>교체 후보</h2><span className="st-chip">교체 후 Lv.{marbleResultLevel}</span></div>
+          <div className="st-seg">
+            <button aria-pressed={!lower} disabled={!higherSkills.length} onClick={() => setPreferLower(false)}>상승 {higherSkills.length}</button>
+            <button aria-pressed={lower} disabled={!lowerSkills.length} onClick={() => setPreferLower(true)}>하락 {lowerSkills.length}</button>
           </div>
-          <div className="skill-marble-slot-card">
-            <SkillSelect
-              label="2번 스킬"
-              value={resolvedSkill2}
-              options={skillPool}
-              excludedSkillIds={[resolvedSkill1, resolvedSkill3]}
-              onChange={setSkill2}
-              metaText={mode === "hitter" ? `${battingSideLabel} 기준` : "스킬 선택"}
-              slotNumber={2}
-              collapseOnMobileAfterSelect
-            />
-            <LevelSelect label="2번 레벨" level={level2} levelOptions={skillLevelOptions} onChange={setLevel2} />
-          </div>
-          <div className="skill-marble-slot-card">
-            <SkillSelect
-              label="3번 스킬"
-              value={resolvedSkill3}
-              options={skillPool}
-              excludedSkillIds={[resolvedSkill1, resolvedSkill2]}
-              onChange={setSkill3}
-              metaText={mode === "hitter" ? `${battingSideLabel} 기준` : "스킬 선택"}
-              slotNumber={3}
-              collapseOnMobileAfterSelect
-            />
-            <LevelSelect label="3번 레벨" level={level3} levelOptions={skillLevelOptions} onChange={setLevel3} />
-          </div>
-        </div>
-      </section>
-
-      <section className="major-marble-summary-grid">
-        <div>
-          <span>더 높은 점수 스킬</span>
-          <strong>{currentScore == null ? "-" : higherSkills.length.toLocaleString("ko-KR")}</strong>
-        </div>
-        <div>
-          <span>더 낮은 점수 스킬</span>
-          <strong>{currentScore == null ? "-" : lowerSkills.length.toLocaleString("ko-KR")}</strong>
-        </div>
-      </section>
-
-      {currentScore == null ? (
-        <div className="major-marble-empty-state">메이저 스킬이 들어간 슬롯을 선택하면 후보 목록이 표시됩니다.</div>
-      ) : (
-        <div className="major-marble-results">
-          <CandidateList title="높은 점수 스킬" items={higherSkills} />
-          <CandidateList title="낮은 점수 스킬" items={lowerSkills} />
-        </div>
-      )}
-    </div>
+          {currentScore == null ? <p className="st-hint">메이저 스킬을 선택하면 교체 후 점수를 비교할 수 있어요.</p>
+            : !candidates.length ? <p className="st-hint">동점을 제외한 후보가 없어요.</p>
+            : <>
+              {!higherSkills.length && <p className="st-hint">상승 후보가 없어 하락 후보를 표시해요.</p>}
+              <div className="st-candidate bulb-caption">
+                <strong>{lower ? "하락 후보" : "상승 후보 · TOP " + Math.min(3, shown.length)}</strong>
+                <span>점수</span><span>증감</span>
+              </div>
+              <div className="st-candidates" key={[changeSlotData.skillId,lower,currentScore,marbleResultLevel].join("-")}>
+                {shown.map(({skill, score}, i) => {
+                  const delta = score - currentScore;
+                  const top = !lower && i < 3;
+                  return <div className={"st-candidate bulb-item" + (top ? " bulb-top" : "")} key={skill.id}>
+                    <div>
+                      <strong>{top && <span>{i+1}</span>}{skill.name}</strong>
+                      <div className="bulb-meter" aria-hidden="true">
+                        <div style={{width: Math.abs(delta) / maxDelta * 100 + "%", background: lower ? "var(--bulb-red)" : "var(--bulb-green)"}} />
+                      </div>
+                    </div>
+                    <b>{formatScore(score)}</b>
+                    <b className={lower ? "st-negative" : "st-positive"}>{lower ? "" : "+"}{formatScore(delta)}</b>
+                  </div>;
+                })}
+              </div>
+            </>}
+        </section>
+      </div>
+    </>
   );
 }

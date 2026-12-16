@@ -1,4 +1,5 @@
-﻿import { useMemo, useState } from "react";
+import { ToolHeading } from "../components/SkillTools";
+import { useMemo, useState } from "react";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import {
   KakaoAdFitMobileMidBanner,
@@ -6,6 +7,7 @@ import {
   KakaoAdFitSkillScoreBanner,
 } from "../components/KakaoAdFitFixedBanner";
 import CalculatorView from "./CalculatorView";
+import RankingChallenge from "../components/RankingChallenge";
 import AdvancedSimulatorView from "./AdvancedSimulatorView";
 import ImpactSimulatorView from "./ImpactSimulatorView";
 import SkillMarbleCalculatorView from "./SkillMarbleCalculatorView";
@@ -168,8 +170,6 @@ export default function ToolboxStage({
   onSkillMarbleModeChange,
   onCardTypeChange,
   onReset,
-  onGoHome,
-  themeAction,
   onRollOnce,
   onAutoRoll,
   onImpactRoll,
@@ -198,6 +198,22 @@ export default function ToolboxStage({
     mode === "hitter" ? (hitterPositionGroup === "fielder" ? "야수" : "포수") : null;
   const cardTypeLabel =
     cardTypeOptions.find((option) => option.value === activeCardType)?.label ?? activeCardType;
+  const [resetKey, setResetKey] = useState(0);
+  const challenge = toolView === "calculator" && gameData && activeCardType !== "allStar" ? (
+    <RankingChallenge
+      key={mode + activeCardType + resetKey}
+      mode={mode}
+      card={activeCardType}
+      label={cardTypeLabel}
+      table={gameData.scoreTable}
+      slots={[
+        { id: resolvedSkill1, level: level1, name: selectedSkillMeta.skill1?.name ?? "" },
+        { id: resolvedSkill2, level: level2, name: selectedSkillMeta.skill2?.name ?? "" },
+        { id: resolvedSkill3, level: level3, name: selectedSkillMeta.skill3?.name ?? "" },
+      ]}
+    />
+  ) : null;
+  const displayScore = activeCardType === "impact" ? impactTotalScoreWithFirst : totalScore;
   const pageTitle =
     toolView === "calculator"
       ? "스킬 점수 계산기"
@@ -206,28 +222,8 @@ export default function ToolboxStage({
         : toolView === "skillMarble"
           ? "임팩트 스킬 마블 계산기"
           : toolView === "majorSkillMarble"
-            ? "메이저 스킬 마블 계산기"
+            ? "전구갈이"
           : "임팩트 변경 시뮬";
-  const pageKicker =
-    toolView === "calculator"
-      ? "Skill Score"
-      : toolView === "simulator"
-        ? "Advanced Roll"
-        : toolView === "skillMarble"
-          ? "Impact Marble"
-          : toolView === "majorSkillMarble"
-            ? "Major Marble"
-          : "Impact Roll";
-  const pageDescription =
-    toolView === "calculator"
-      ? "카드 타입과 포지션을 고른 뒤 세 개의 스킬 점수를 빠르게 계산합니다."
-      : toolView === "simulator"
-        ? "인게임 고급스킬변경권처럼 굴리고, 원하는 등급까지 자동 롤을 실행합니다."
-        : toolView === "skillMarble"
-          ? "임팩트 1옵을 고정하고 스킬 마블 결과가 기존 2,3옵보다 높거나 낮을 확률을 계산합니다."
-          : toolView === "majorSkillMarble"
-            ? "메이저 스킬 하나가 다른 메이저 스킬로 바뀔 때 더 높거나 낮은 후보를 점수순으로 확인합니다."
-          : "일반 스킬 변경권 기준으로 2, 3번 메이저 조합까지 필요한 횟수를 시뮬레이션합니다.";
   const pageClassName =
     toolView === "calculator"
       ? "calculator-page"
@@ -248,28 +244,30 @@ export default function ToolboxStage({
       : "-";
   const simulatorSetupCard = (
     <>
-      <div className="panel-head">
+      <div className="st-setup-head">
         <h2>고스변 시뮬 설정</h2>
       </div>
 
-      <div className="input-config-card input-config-card-compact simulation-setup-card">
-        <p className="simulation-setup-intro">
+      <div className="st-setup">
+        <p className="st-hint">
           먼저 조건을 고른 뒤 시뮬 화면으로 들어가요.
         </p>
 
-        <div className="control-row">
+        <div className="st-controls">
           <div className="control-section">
             <label>계산 대상</label>
             <div className="toggle-row toggle-row-modes">
               <button
                 type="button"
                 className={`toggle-btn ${mode === "hitter" ? "active" : ""}`}
+                        aria-pressed={mode === "hitter"}
                 onClick={() => onModeChange("hitter")}
               >
                 타자              </button>
               <button
                 type="button"
                 className={`toggle-btn ${mode === "starter" ? "active" : ""}`}
+                        aria-pressed={mode === "starter"}
                 onClick={() => onModeChange("starter")}
               >
                 선발
@@ -277,6 +275,7 @@ export default function ToolboxStage({
               <button
                 type="button"
                 className={`toggle-btn ${mode === "middle" ? "active" : ""}`}
+                        aria-pressed={mode === "middle"}
                 onClick={() => onModeChange("middle")}
               >
                 중계
@@ -284,6 +283,7 @@ export default function ToolboxStage({
               <button
                 type="button"
                 className={`toggle-btn ${mode === "closer" ? "active" : ""}`}
+                        aria-pressed={mode === "closer"}
                 onClick={() => onModeChange("closer")}
               >
                 마무리              </button>
@@ -332,7 +332,7 @@ export default function ToolboxStage({
             <div className="simulation-setup-inline-action">
               <button
                 type="button"
-                className="primary-btn"
+                className="st-primary"
                 onClick={() => setSimulatorSetupState({ toolView: "simulator", complete: true })}
               >
                 시뮬 시작
@@ -346,28 +346,28 @@ export default function ToolboxStage({
 
   const impactControlCard = (
     <>
-      <div className="panel-head">
+      <div className="st-setup-head">
         <h2>임팩트 스킬 변경 설정</h2>
       </div>
 
-      <div className="input-config-card input-config-card-compact simulation-setup-card">
-        <p className="simulation-setup-intro">
-          먼저 조건을 정한 뒤 고정 스킬을 선택해서 임팩트 변경 시뮬을 진행해요.
-        </p>
+      <div className="st-setup">
 
-        <div className="control-row">
+
+        <div className="st-controls">
           <div className="control-section">
             <label>계산 대상</label>
             <div className="toggle-row toggle-row-modes">
               <button
                 type="button"
                 className={`toggle-btn ${mode === "hitter" ? "active" : ""}`}
+                        aria-pressed={mode === "hitter"}
                 onClick={() => onModeChange("hitter")}
               >
                 타자              </button>
               <button
                 type="button"
                 className={`toggle-btn ${mode === "starter" ? "active" : ""}`}
+                        aria-pressed={mode === "starter"}
                 onClick={() => onModeChange("starter")}
               >
                 선발
@@ -375,6 +375,7 @@ export default function ToolboxStage({
               <button
                 type="button"
                 className={`toggle-btn ${mode === "middle" ? "active" : ""}`}
+                        aria-pressed={mode === "middle"}
                 onClick={() => onModeChange("middle")}
               >
                 중계
@@ -382,6 +383,7 @@ export default function ToolboxStage({
               <button
                 type="button"
                 className={`toggle-btn ${mode === "closer" ? "active" : ""}`}
+                        aria-pressed={mode === "closer"}
                 onClick={() => onModeChange("closer")}
               >
                 마무리              </button>
@@ -416,45 +418,60 @@ export default function ToolboxStage({
     </>
   );
 
-  return (
-    <div className={`main-stage tool-page ${pageClassName}`}>
-      <div className="page-toolbar tool-page-hero">
-        <div className="page-title-block">
-          <span className="page-kicker">{pageKicker}</span>
-          <h1>{pageTitle}</h1>
-          <p>{pageDescription}</p>
+  const scoreCard = challenge ? (
+      <div className="cut-score">
+        <div className="cut-total">
+          <b>스킬 총점{activeCardType === "impact" && " · 1옵 포함"}</b>
+          <strong>{typeof displayScore === "number" ? displayScore.toFixed(2) : displayScore}</strong>
         </div>
-        <div className="page-toolbar-actions">
-          {themeAction}
-          <button type="button" className="ghost-btn page-home-btn" onClick={onGoHome}>
-            홈으로
-          </button>
+        {activeCardType === "impact" && <div className="cut-row">1옵 제외 점수<b>{totalScore}</b></div>}
+        <div className="cut-odds">
+          <span>획득 등급 <strong style={{ color: resultGradeColor }}>{judgeGrade}</strong></span>
+          <span>상위 확률 <b>{scoreAtLeastPercentLabel}</b></span>
         </div>
+        <details>
+          <summary>기대 횟수 · 등급 기준</summary>
+          <p className="cut-note">같은 점수 이상 획득까지 평균 {expectedRollsLabel}
+            {activeCardType === "impact" ? " (1옵 제외 기준)" : " (카드별 기본 레벨 기준)"}</p>
+          <div className="result-grade-guide-list">
+            {resultGradeGuide.map(item => (
+              <div key={item.grade} className="result-grade-guide-item">
+                <strong style={{ color: RESULT_GRADE_COLORS[item.grade] }}>{item.title}</strong>
+                <span>{item.description}</span>
+              </div>
+            ))}
+          </div>
+        </details>
       </div>
-
-      <main
-        className={`layout-grid ${
-          toolView === "calculator"
-            ? "calculator-layout"
-            : toolView === "majorSkillMarble"
-            ? "major-marble-layout"
-            : "simulator-layout"
-        }`}
-      >
-        <section
-          className={
-            toolView === "calculator"
-              ? "calculator-shell"
-              : toolView === "skillMarble" || toolView === "majorSkillMarble"
-              ? "marble-stage-shell"
-              : `panel panel-main ${toolView === "simulator" ? "simulator-stage-shell" : ""}`
-          }
-        >
+  ) : null;
+  return (
+    <div className={toolView === "calculator" ? "main-stage tool-page " + pageClassName : "st-page"}>
+      {toolView !== "calculator" && <ToolHeading view={toolView} title={pageTitle} reset={() => {
+        onReset();
+        setResetKey(key => key + 1);
+        setSimulatorSetupState({ toolView, complete: false });
+      }} />}
+      <main className={toolView === "calculator" ? "layout-grid calculator-layout" : "st-body"}>
+        <section key={toolView === "calculator" ? "calculator" : mode + activeCardType + resetKey}
+          className={toolView === "calculator" ? "calculator-shell" : "st-flow"}>
           {toolView === "calculator" ? (
             <>
               <div className="input-config-card calculator-config-card">
                 <div className="panel-head">
-                  <h2>계산 조건</h2>
+                  <h1>스킬 점수 계산기</h1>
+                  <div className="control-reset-row">
+                    <button type="button" className="ghost-btn control-reset-btn" onClick={() => { onReset(); setResetKey(key => key + 1); }}>
+                      <span className="control-reset-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" className="ui-icon">
+                          <path
+                            d="M12 5a7 7 0 1 1-6.56 9.47 1 1 0 1 1 1.88-.68A5 5 0 1 0 12 7h-1.59l1.3 1.29a1 1 0 1 1-1.42 1.42L6.59 6l3.7-3.71a1 1 0 0 1 1.42 1.42L10.41 5H12Z"
+                            fill="currentColor"
+                          />
+                        </svg>
+                      </span>
+                      초기화
+                    </button>
+                  </div>
                 </div>
 
                 <div className="control-row">
@@ -464,12 +481,15 @@ export default function ToolboxStage({
                       <button
                         type="button"
                         className={`toggle-btn ${mode === "hitter" ? "active" : ""}`}
+                        aria-pressed={mode === "hitter"}
                         onClick={() => onModeChange("hitter")}
                       >
-                        타자                      </button>
+                        타자
+                      </button>
                       <button
                         type="button"
                         className={`toggle-btn ${mode === "starter" ? "active" : ""}`}
+                        aria-pressed={mode === "starter"}
                         onClick={() => onModeChange("starter")}
                       >
                         선발
@@ -477,6 +497,7 @@ export default function ToolboxStage({
                       <button
                         type="button"
                         className={`toggle-btn ${mode === "middle" ? "active" : ""}`}
+                        aria-pressed={mode === "middle"}
                         onClick={() => onModeChange("middle")}
                       >
                         중계
@@ -484,9 +505,11 @@ export default function ToolboxStage({
                       <button
                         type="button"
                         className={`toggle-btn ${mode === "closer" ? "active" : ""}`}
+                        aria-pressed={mode === "closer"}
                         onClick={() => onModeChange("closer")}
                       >
-                        마무리                      </button>
+                        마무리
+                      </button>
                     </div>
                   </div>
 
@@ -496,28 +519,18 @@ export default function ToolboxStage({
                       {cardTypeOptions.map((option) => (
                         <button
                           key={option.value}
+                          aria-label={option.label}
+                          aria-pressed={cardType === option.value}
                           type="button"
                           className={`toggle-btn ${cardType === option.value ? "active" : ""}`}
                           onClick={() => onCardTypeChange(option.value)}
                         >
-                          {option.label}
+                          <span className="card-label-full">{option.label}</span>
+                          <span className="card-label-short">{{ impact: "임팩", signature: "시그", goldenGlove: "골글", national: "국대", allStar: "올스타" }[option.value]}</span>
                         </button>
                       ))}
                     </div>
                   </div>
-                </div>
-
-                <div className="control-reset-row">
-                  <button type="button" className="ghost-btn control-reset-btn" onClick={onReset}>
-                    <span className="control-reset-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" className="ui-icon">
-                        <path
-                          d="M12 5a7 7 0 1 1-6.56 9.47 1 1 0 1 1 1.88-.68A5 5 0 1 0 12 7h-1.59l1.3 1.29a1 1 0 1 1-1.42 1.42L6.59 6l3.7-3.71a1 1 0 0 1 1.42 1.42L10.41 5H12Z"
-                          fill="currentColor"
-                        />
-                      </svg>
-                    </span>
-                    초기화                  </button>
                 </div>
               </div>
 
@@ -531,6 +544,7 @@ export default function ToolboxStage({
                 </div>
               ) : (
                 <CalculatorView
+                  key={mode + activeCardType + resetKey}
                   gameData={gameData}
                   activeCardType={activeCardType}
                   resultGradeColor={resultGradeColor}
@@ -554,6 +568,7 @@ export default function ToolboxStage({
                   setLevel2={setLevel2}
                   setLevel3={setLevel3}
                   getSkillScoreLabel={getSkillScoreLabel}
+                  mobileScore={scoreCard}
                   mobileMidAd={<KakaoAdFitMobileMidBanner enabled />}
                   pcInlineAd={<KakaoAdFitSkillScoreBanner enabled />}
                 />
@@ -562,7 +577,7 @@ export default function ToolboxStage({
           ) : (
             <>
               {toolView === "simulator" ? (
-                <div className="simulator-content-shell">
+                <div className="st-flow">
                   {!simulatorSetupComplete ? (
                     <>
                       {simulatorSetupCard}
@@ -571,7 +586,7 @@ export default function ToolboxStage({
                   ) : null}
                 </div>
               ) : toolView === "impactChange" ? (
-                <div className="simulator-content-shell">
+                <div className="st-flow">
                   {impactControlCard}
                   <KakaoAdFitMobileMidBanner enabled />
                 </div>
@@ -585,13 +600,13 @@ export default function ToolboxStage({
                 </div>
               ) : toolView === "simulator" ? (
                 simulatorSetupComplete ? (
-                  <div className="simulator-content-shell">
+                  <div className="st-flow">
                     <AdvancedSimulatorView
                       modeLabel={modeLabel}
                       cardTypeLabel={cardTypeLabel}
                       hitterPositionLabel={hitterPositionLabel}
                       activeCardType={activeCardType}
-                      resultGradeColor={resultGradeColor}
+                      percent={scoreAtLeastPercentLabel} rolls={expectedRollsLabel}
                       judgeGrade={judgeGrade}
                       totalScore={totalScore}
                       selectedSkillMeta={selectedSkillMeta}
@@ -615,7 +630,6 @@ export default function ToolboxStage({
                       onBackToSetup={() => setSimulatorSetupState({ toolView: "simulator", complete: false })}
                       onRollOnce={onRollOnce}
                       onAutoRoll={onAutoRoll}
-                      getSkillScoreLabel={getSkillScoreLabel}
                     />
                   </div>
                 ) : null
@@ -678,7 +692,8 @@ export default function ToolboxStage({
                 />
               ) : (
                 <ImpactSimulatorView
-                  resultGradeColor={resultGradeColor}
+                  level1={level1}
+                  percent={scoreAtLeastPercentLabel} rolls={expectedRollsLabel}
                   judgeGrade={judgeGrade}
                   totalScore={totalScore}
                   selectedSkillMeta={selectedSkillMeta}
@@ -697,7 +712,6 @@ export default function ToolboxStage({
                   setLevel3={setLevel3}
                   resetImpactChangeSession={resetImpactChangeSession}
                   onImpactRoll={onImpactRoll}
-                  getSkillScoreLabel={getSkillScoreLabel}
                 />
               )}
             </>
@@ -705,18 +719,23 @@ export default function ToolboxStage({
 
         </section>
 
-        {toolView !== "majorSkillMarble" && (
-          <aside className="panel panel-result" style={{ borderColor: resultGradeColor }}>
+        {toolView === "calculator" && (
+          <aside className={challenge ? "challenge-results" : "panel panel-result"} style={{ borderColor: resultGradeColor }}>
+          {challenge ? (
+            <>
+              {scoreCard}
+              {challenge}
+              <KakaoAdFitMobileResultBanner enabled />
+            </>
+          ) : (
+          <>
           <div className="panel-head">
             <h2>결과</h2>
           </div>
 
           <div className="result-hero-card" style={{ borderColor: resultGradeColor }}>
             <div className="result-hero-eyebrow">
-              {toolView === "skillMarble"
-                ? "기존 2,3번 점수"
-                : toolView === "calculator" && activeCardType === "impact"
-                ? "총 스킬 점수 · 1옵 포함"
+              {activeCardType === "impact" ? "총 스킬 점수 · 1옵 포함"
                 : "총 스킬 점수"}
             </div>
             <div className="result-hero-score">
@@ -782,37 +801,20 @@ export default function ToolboxStage({
             </div>
           </div>
 
-          {toolView === "simulator" && (
-            <p className="tool-note">
-              설정 화면에서 조건을 정한 뒤 시뮬 화면으로 들어가면 고스변 결과를 바로 확인할 수 있습니다.
-            </p>
-          )}
-
-          {toolView === "impactChange" && (
-            <p className="tool-note">
-              일반 스킬 변경 확률을 기준으로 임팩트 카드의 2, 3번 슬롯이 모두 메이저가 나올 때까지 자동으로 굴립니다.
-            </p>
-          )}
-
-          {toolView === "skillMarble" && (
-            <p className="tool-note">
-              1번 스킬을 고정하고 1메 확정 또는 2메 확정 결과를 기존 점수와 비교합니다.
-            </p>
-          )}
-
-          {toolView === "calculator" && activeCardType === "impact" && (
-            <p className="impact-note">임팩트 계산기는 1옵 포함 점수와 1옵 제외 점수를 함께 표시합니다.</p>
-          )}
-
-          {toolView === "impactChange" && (
-            <p className="impact-note">임팩트 변경 시뮬은 1번 스킬 고정 + 2, 3번 스킬만 계산합니다.</p>
-          )}
-
-          {toolView === "skillMarble" && (
-            <p className="impact-note">현재 버전은 임팩트 카드 전용입니다.</p>
+          </>
           )}
           </aside>
         )}
+        {(toolView === "impactChange" || simulatorSetupComplete) && (
+          <details className="st-guide">
+            <summary>확률과 등급 기준</summary>
+            <p>카드별 기본 레벨에서 같은 점수 이상이 나올 확률이에요. 임팩트는 1옵을 제외해요.</p>
+            {resultGradeGuide.map(item => <div className="st-row" key={item.grade}>
+              <b style={{ color: RESULT_GRADE_COLORS[item.grade] }}>{item.title}</b>{item.description}
+            </div>)}
+          </details>
+        )}
+        {toolView !== "calculator" && toolView !== "majorSkillMarble" && <KakaoAdFitMobileResultBanner enabled />}
       </main>
 
     </div>

@@ -15,7 +15,7 @@ export function getDefaultLevels(cardType: CardType): [SkillLevel, SkillLevel, S
 }
 
 export function getSkillLevelOptions(cardType: CardType): SkillLevel[] {
-  return cardType === "allStar" ? [5, 6, 7, 8, 9, 10] : [5, 6, 7, 8];
+  return cardType === "allStar" || cardType === "goldenGlove" ? [5, 6, 7, 8, 9, 10] : [5, 6, 7, 8];
 }
 
 export function pickValidSkill(

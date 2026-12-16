@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ToolHeading, ScoreHero, SkillRow, SkillPicker, Points, Odds } from "../components/SkillTools";
+import { useMemo, useState } from "react";
 import { KakaoAdFitMobileMidBanner } from "../components/KakaoAdFitFixedBanner";
 import { getGameDataSet, type GameDataSet } from "../data/gameData";
 import { RESULT_GRADE_COLORS } from "../data/uiColors";
@@ -17,11 +18,6 @@ import { calculateSkillTotal } from "../utils/calculate";
 import { formatTopPercent } from "../utils/formatOdds";
 import { judgeSkillResultByProbability, type JudgeResult } from "../utils/judge";
 import { normalizeSkillBaseName } from "../utils/skillChangeRollCore";
-
-type SkillCompareBetaViewProps = {
-  onGoHome: () => void;
-  themeAction?: React.ReactNode;
-};
 
 type ComparedSkill = SkillChangeSkill & {
   skillId: string;
@@ -55,7 +51,7 @@ const HITTER_POSITION_GROUP_OPTIONS: Array<{ value: HitterPositionGroup; label: 
   { value: "fielder", label: "야수" },
   { value: "catcher", label: "포수" },
 ];
-type CompareInputMode = "manual";
+
 
 function createBlankSkillChangeResponse(cardType: CardType = "signature"): SkillChangeResponse {
   const defaultLevels = getDefaultLevels(cardType);
@@ -259,10 +255,6 @@ function getJudgeGradeColor(judgeResult: JudgeResult | null): string {
   return judgeResult ? RESULT_GRADE_COLORS[judgeResult.grade] : "#94a3b8";
 }
 
-function formatRecognizedSkillName(skill: ComparedSkill): string {
-  return skill.name?.trim() ? skill.name : "미선택";
-}
-
 function getDuplicateSkillFamilies(
   skills: ComparedSkill[],
   dataSet: GameDataSet | null
@@ -307,108 +299,7 @@ function formatCombinationStatus(
   return "";
 }
 
-function SearchableSkillSelect({
-  ariaLabel,
-  options,
-  value,
-  onChange,
-}: {
-  ariaLabel: string;
-  options: SkillMeta[];
-  value: string;
-  onChange: (skillId: string) => void;
-}) {
-  const selectedOption = options.find((option) => option.id === value) ?? null;
-  const [query, setQuery] = useState(selectedOption?.name ?? "");
-  const [open, setOpen] = useState(false);
-  const lastValueRef = useRef(value);
-
-  useEffect(() => {
-    if (open || lastValueRef.current === value) {
-      return;
-    }
-
-    lastValueRef.current = value;
-    setQuery(selectedOption?.name ?? "");
-  }, [open, selectedOption?.name, value]);
-
-  const filteredOptions = useMemo(() => {
-    const normalizedQuery = normalizeName(query);
-    if (!normalizedQuery) {
-      return options.slice(0, 24);
-    }
-
-    return options
-      .filter((option) => normalizeName(option.name).includes(normalizedQuery))
-      .slice(0, 24);
-  }, [options, query]);
-
-  const handleQueryChange = (nextQuery: string) => {
-    setQuery(nextQuery);
-    setOpen(true);
-
-    const exactOption = options.find((option) => normalizeName(option.name) === normalizeName(nextQuery));
-    onChange(exactOption?.id ?? "");
-  };
-
-  const selectOption = (skillId: string) => {
-    const nextOption = options.find((option) => option.id === skillId) ?? null;
-    setQuery(nextOption?.name ?? "");
-    setOpen(false);
-    lastValueRef.current = skillId;
-    onChange(skillId);
-  };
-
-  return (
-    <div className="skill-compare-search-select">
-      <input
-        type="text"
-        className={selectedOption ? `lineup-skill-grade-${selectedOption.grade}` : undefined}
-        aria-label={ariaLabel}
-        value={query}
-        placeholder="스킬 검색"
-        autoComplete="off"
-        onChange={(event) => handleQueryChange(event.target.value)}
-        onFocus={() => setOpen(true)}
-        onBlur={() => window.setTimeout(() => setOpen(false), 120)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && filteredOptions[0]) {
-            event.preventDefault();
-            selectOption(filteredOptions[0].id);
-          }
-          if (event.key === "Escape") {
-            setOpen(false);
-          }
-        }}
-      />
-      {open && (
-        <div className="skill-compare-search-list" role="listbox">
-          {filteredOptions.length > 0 ? (
-            filteredOptions.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                role="option"
-                aria-selected={option.id === value}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => selectOption(option.id)}
-              >
-                {option.name}
-              </button>
-            ))
-          ) : (
-            <span>검색 결과 없음</span>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-export default function SkillCompareBetaView({
-  onGoHome,
-  themeAction,
-}: SkillCompareBetaViewProps) {
+export default function SkillCompareBetaView() {
   const [result, setResult] = useState<SkillChangeResponse | null>(() =>
     createBlankSkillChangeResponse()
   );
@@ -418,7 +309,7 @@ export default function SkillCompareBetaView({
   const [starterHand, setStarterHand] = useState<StarterHand>("right");
   const [cardType, setCardType] = useState<CardType>("signature");
   const [selectedSkillIds, setSelectedSkillIds] = useState<Record<string, string>>({});
-  const compareInputMode: CompareInputMode = "manual";
+
   const skillLevelOptions = useMemo(() => getSkillLevelOptions(cardType), [cardType]);
 
   const dataSet = useMemo(() => getDataSet(mode, starterHand), [mode, starterHand]);
@@ -451,10 +342,6 @@ export default function SkillCompareBetaView({
   const leftJudgeResult = judgeSkillResultByProbability(leftOdds?.scoreAtLeastProbability);
   const rightJudgeResult = judgeSkillResultByProbability(rightOdds?.scoreAtLeastProbability);
   const scoreDiff = Number((comparedRight.total - comparedLeft.total).toFixed(2));
-
-  useEffect(() => {
-    setResult((currentResult) => currentResult ?? createBlankSkillChangeResponse(cardType));
-  }, [cardType]);
 
   function handleCardTypeChange(nextCardType: CardType) {
     const nextLevelOptions = getSkillLevelOptions(nextCardType);
@@ -538,28 +425,15 @@ export default function SkillCompareBetaView({
     });
   }
 
+  const ready = !leftCombinationStatus && !rightCombinationStatus;
   return (
-    <main
-      className={`skill-compare-page skill-compare-page-${compareInputMode}`}
-      aria-labelledby="skill-compare-title"
-    >
-      <div className="page-toolbar tool-page-hero">
-        <div className="page-title-block">
-          <span className="page-kicker">Beta</span>
-          <h1 id="skill-compare-title">고급 스킬 변경권 점수 비교</h1>
-          <p>스킬과 레벨을 직접 입력해서 기존 스킬과 변경 후보를 비교합니다.</p>
-        </div>
-        <div className="page-toolbar-actions">
-          {themeAction}
-          <button type="button" className="ghost-btn page-home-btn" onClick={onGoHome}>
-            홈으로
-          </button>
-        </div>
-      </div>
-      <KakaoAdFitMobileMidBanner enabled />
-
-      <section className="skill-compare-controls" aria-label="점수 기준 선택">
-        <div className="skill-compare-control-group">
+    <main className="st-page">
+      <ToolHeading view="skillCompareBeta" title="고스변 점수 비교" reset={() => {
+        setSelectedSkillIds({});
+        setResult(createBlankSkillChangeResponse(cardType));
+      }} />
+      <section className="st-controls" aria-label="점수 기준 선택">
+        <div className="control-section">
           <span>선수 구분</span>
           <div className="toggle-row">
             {MODE_OPTIONS.map((option) => (
@@ -576,7 +450,7 @@ export default function SkillCompareBetaView({
         </div>
 
         {mode === "hitter" && (
-          <div className="skill-compare-control-group">
+          <div className="control-section">
             <span>타자 구분</span>
             <div className="toggle-row">
               {HITTER_POSITION_GROUP_OPTIONS.map((option) => (
@@ -594,7 +468,7 @@ export default function SkillCompareBetaView({
         )}
 
         {mode === "starter" && (
-          <div className="skill-compare-control-group">
+          <div className="control-section">
             <span>투구 손</span>
             <div className="toggle-row">
               {STARTER_HAND_OPTIONS.map((option) => (
@@ -611,7 +485,7 @@ export default function SkillCompareBetaView({
           </div>
         )}
 
-        <label className="skill-compare-card-select">
+        <label className="control-section">
           <span>카드 타입</span>
           <select value={cardType} onChange={(event) => handleCardTypeChange(event.target.value as CardType)}>
             {CARD_TYPE_OPTIONS.map((option) => (
@@ -623,164 +497,57 @@ export default function SkillCompareBetaView({
         </label>
       </section>
 
-      <section className="skill-compare-manual-panel">
-        <strong>직접 입력 방식으로 전환됐습니다.</strong>
-        <p>현재 스킬과 변경 후보 스킬, 레벨을 직접 입력해 바로 비교합니다.</p>
-      </section>
-
-      {result && (
-        <>
-          <section className="skill-compare-score-summary">
-            <div>
-              <span>현재</span>
-              <strong>{comparedLeft.total.toFixed(2)}</strong>
-            </div>
-            <div>
-              <span>변경 후보</span>
-              <strong>{comparedRight.total.toFixed(2)}</strong>
-            </div>
-            <div className={scoreDiff >= 0 ? "positive" : "negative"}>
-              <span>차이</span>
-              <strong>
-                {scoreDiff > 0 ? "+" : ""}
-                {scoreDiff.toFixed(2)}
-              </strong>
-            </div>
-          </section>
-
-          <section className="skill-compare-odds-summary" aria-label="고급 스킬 변경권 확률 비교">
-            <div className="skill-compare-odds-card">
-              <div className="skill-compare-odds-card-head">
-                <span>현재</span>
-                <strong style={{ color: getJudgeGradeColor(leftJudgeResult) }}>
-                  {getJudgeGrade(leftJudgeResult)}
-                </strong>
+      {result && <>
+        <ScoreHero label="변경 전후 차이" value={ready ?
+          <strong className={scoreDiff > 0 ? "st-up" : scoreDiff < 0 ? "st-down" : ""}>
+            {scoreDiff > 0 ? "+" : ""}{scoreDiff.toFixed(2)}
+          </strong> : "—"}
+          note={!ready ? "양쪽 스킬을 모두 선택해 주세요." : scoreDiff === 0 ? "두 조합의 점수가 같아요." :
+            scoreDiff > 0 ? "변경 후보가 더 높아요." : "현재 조합이 더 높아요."}>
+          <div className="st-compare-values">
+            <div><small>현재</small><strong>{comparedLeft.total.toFixed(2)}</strong></div>
+            <span>→</span>
+            <div><small>변경 후보</small><strong>{comparedRight.total.toFixed(2)}</strong></div>
+          </div>
+        </ScoreHero>
+        <div className="st-pair st-compare">
+          {(["left", "right"] as const).map(side => {
+            const left = side === "left";
+            const title = left ? "현재 스킬" : "변경 후보";
+            const group = left ? comparedLeft : comparedRight;
+            const judge = left ? leftJudgeResult : rightJudgeResult;
+            const odds = left ? leftOdds : rightOdds;
+            const status = left ? leftCombinationStatus : rightCombinationStatus;
+            return <section key={side} className="st-card">
+              <div className="st-row st-head">
+                <h2>{title}</h2>
+                <b className="st-chip" style={{ color: getJudgeGradeColor(judge) }}>{getJudgeGrade(judge)}</b>
               </div>
-              <div className="skill-compare-odds-grid">
-                <div>
-                <span>상위 확률</span>
-                  <strong>{formatOddsPercent(leftOdds)}</strong>
-                </div>
-                <div>
-                  <span>기대 횟수</span>
-                  <strong>{formatExpectedRolls(leftOdds)}</strong>
-                </div>
-              </div>
-              {leftCombinationStatus && (
-                <p className="skill-compare-combination-status">{leftCombinationStatus}</p>
-              )}
-            </div>
-
-            <div className="skill-compare-odds-card skill-compare-odds-card-next">
-              <div className="skill-compare-odds-card-head">
-                <span>변경 후보</span>
-                <strong style={{ color: getJudgeGradeColor(rightJudgeResult) }}>
-                  {getJudgeGrade(rightJudgeResult)}
-                </strong>
-              </div>
-              <div className="skill-compare-odds-grid">
-                <div>
-                  <span>상위 확률</span>
-                  <strong>{formatOddsPercent(rightOdds)}</strong>
-                </div>
-                <div>
-                  <span>기대 횟수</span>
-                  <strong>{formatExpectedRolls(rightOdds)}</strong>
-                </div>
-              </div>
-              {rightCombinationStatus && (
-                <p className="skill-compare-combination-status">{rightCombinationStatus}</p>
-              )}
-            </div>
-          </section>
-
-          <section className="skill-compare-results">
-            <div className="skill-compare-panel">
-              <div className="skill-compare-panel-head">
-                <span>Left</span>
-                <h2>현재 스킬</h2>
-              </div>
-              <div className="skill-compare-list">
-                {comparedLeft.skills.map((skill) => (
-                  <div
-                    key={`left-${skill.slot}`}
-                    className="skill-compare-row"
-                  >
-                    <span>{skill.slot}</span>
-                    <div className="skill-compare-skill-field">
-                      <SearchableSkillSelect
-                        ariaLabel={`${formatRecognizedSkillName(skill)} 스킬 선택`}
-                        value={skill.skillId}
-                        options={getSelectableSkillOptionsForSide("left", skill.slot)}
-                        onChange={(skillId) => updateSkillMeta("left", skill.slot, skillId)}
-                      />
-                      <small>같은 계열 스킬은 후보에서 제외됩니다.</small>
-                    </div>
-                    <select
-                      aria-label={`${skill.displayName} 레벨`}
-                      value={normalizeLevel(skill.level)}
-                      onChange={(event) =>
-                        updateSkillLevel("left", skill.slot, Number(event.target.value) as SkillLevel)
-                      }
-                    >
-                      {skillLevelOptions.map((level) => (
-                        <option key={level} value={level}>
-                          Lv.{level}
-                        </option>
-                      ))}
-                    </select>
-                    <em>{skill.score.toFixed(2)}</em>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="skill-compare-panel skill-compare-panel-next">
-              <div className="skill-compare-panel-head">
-                <span>Right</span>
-                <h2>변경 후보</h2>
-              </div>
-              <div className="skill-compare-list">
-                {comparedRight.skills.map((skill) => (
-                  <div
-                    key={`right-${skill.slot}`}
-                    className="skill-compare-row"
-                  >
-                    <span>{skill.slot}</span>
-                    <div className="skill-compare-skill-field">
-                      <SearchableSkillSelect
-                        ariaLabel={`${formatRecognizedSkillName(skill)} 스킬 선택`}
-                        value={skill.skillId}
-                        options={getSelectableSkillOptionsForSide("right", skill.slot)}
-                        onChange={(skillId) => updateSkillMeta("right", skill.slot, skillId)}
-                      />
-                      <small>같은 계열 스킬은 후보에서 제외됩니다.</small>
-                    </div>
-                    <select
-                      aria-label={`${skill.displayName} 레벨`}
-                      value={normalizeLevel(skill.level)}
-                      onChange={(event) =>
-                        updateSkillLevel(
-                          "right",
-                          skill.slot,
-                          Number(event.target.value) as SkillLevel
-                        )
-                      }
-                    >
-                      {skillLevelOptions.map((level) => (
-                        <option key={level} value={level}>
-                          Lv.{level}
-                        </option>
-                      ))}
-                    </select>
-                    <em>{skill.score.toFixed(2)}</em>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        </>
-      )}
+              {group.skills.map((skill, index) => (
+                <SkillRow key={skill.slot} index={index} label={title} level={normalizeLevel(skill.level)}
+                  levels={skillLevelOptions} setLevel={level => updateSkillLevel(side, skill.slot, level)}
+                  score={skill.skillId ? skill.score : undefined}>
+                  <SkillPicker label={title + " " + skill.slot + "번"} options={getSelectableSkillOptionsForSide(side, skill.slot)}
+                    value={skill.skillId} change={id => updateSkillMeta(side, skill.slot, id)} />
+                </SkillRow>
+              ))}
+              <Points label={cardType === "impact" ? "2·3번 합계" : "총점"} value={group.total} />
+              <Odds percent={formatOddsPercent(odds)} rolls={formatExpectedRolls(odds)} />
+              {status && <p className="st-hint">{status}</p>}
+            </section>;
+          })}
+        </div>
+        <div className="st-row st-foot">
+          <small>{cardType === "impact" ? "고정 1옵을 제외한 점수를 비교해요." : "같은 계열의 스킬은 중복 선택할 수 없어요."}</small>
+          <button className="st-secondary" onClick={() => {
+            setResult({ ...result, left: result.right, right: result.left });
+            setSelectedSkillIds(Object.fromEntries(Object.entries(selectedSkillIds).map(([key, id]) =>
+              [key.startsWith("left-") ? key.replace("left-", "right-") : key.replace("right-", "left-"), id]
+            )));
+          }}>↔ 서로 바꾸기</button>
+        </div>
+      </>}
+      <KakaoAdFitMobileMidBanner enabled />
     </main>
   );
 }

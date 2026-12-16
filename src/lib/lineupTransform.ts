@@ -7,7 +7,7 @@ import type {
   LineupSkillSelectedPlayer,
   LineupSkillSelectedSkill,
 } from "../types/lineup";
-import { getDefaultLevels } from "./toolboxHelpers";
+import { getDefaultLevels, getSkillLevelOptions } from "./toolboxHelpers";
 
 const MAX_SELECTED_PLAYERS = 9;
 const LINEUP_CARD_TYPE_MAP: Record<string, CardType> = {
@@ -45,14 +45,6 @@ function getBaseSkillName(value: string | null | undefined): string {
 export function normalizeLineupCardType(value: string | null | undefined): CardType {
   const normalized = normalizeText(value);
   return LINEUP_CARD_TYPE_MAP[normalized] ?? "signature";
-}
-
-function normalizeSkillLevel(value: number | null | undefined, fallback: SkillLevel): SkillLevel {
-  if (value === 5 || value === 6 || value === 7 || value === 8) {
-    return value;
-  }
-
-  return fallback;
 }
 
 export function getPitcherModeFromPosition(position: string | null | undefined): CalculatorMode {
@@ -160,21 +152,10 @@ function calculatePitcherScores(player: LineupSkillSelectedPlayer): LineupSkillS
   };
 }
 
-export function getLineupSkillSkillOptions(player: LineupSkillSelectedPlayer): Array<{
-  skillId: string;
-  skillName: string;
-  grade: SkillMeta["grade"];
-}> {
-  const dataSet = getDataSetForMode(player.calculatorMode);
-
-  return dataSet.skills
-    .filter((skill) => skill.availableCardTypes.includes(player.cardType))
-    .sort((first, second) => first.name.localeCompare(second.name, "ko"))
-    .map((skill) => ({
-      skillId: skill.id,
-      skillName: skill.name,
-      grade: skill.grade,
-    }));
+export function getLineupSkillSkillOptions(player: LineupSkillSelectedPlayer) {
+  return getDataSetForMode(player.calculatorMode, player.starterHand).skills
+    .filter(skill => skill.availableCardTypes.includes(player.cardType))
+    .sort((a, b) => a.name.localeCompare(b.name, "ko"));
 }
 
 function sortCandidates(
@@ -263,7 +244,8 @@ function buildSelectedSkill(input: {
     return buildEmptySkill(input.slot, input.fallbackLevel);
   }
 
-  const level = normalizeSkillLevel(input.rowSkill.level, input.fallbackLevel);
+  const level = getSkillLevelOptions(input.cardType).find((option) => option === input.rowSkill?.level)
+    ?? input.fallbackLevel;
   const candidates = findSkillCandidates({
     skillName: input.rowSkill.name,
     cardType: input.cardType,
@@ -295,19 +277,23 @@ function getSkillBySlot(row: LineupSkillApiLineupRow, slot: number) {
 
 export function recalculateLineupSkillPlayer(player: LineupSkillSelectedPlayer): LineupSkillSelectedPlayer {
   const dataSet = getDataSetForMode(player.calculatorMode, player.starterHand ?? "right");
-  const skills = player.skills.map((skill) => {
+  const options = getSkillLevelOptions(player.cardType);
+  const defaults = getDefaultLevels(player.cardType);
+  const skills = player.skills.map((skill, index) => {
+    const level = options.includes(skill.level) ? skill.level : defaults[index];
     const candidate = findBestSkillCandidate({
-      skill,
+      skill: { ...skill, level },
       cardType: player.cardType,
       dataSet,
     });
-    const score = candidate ? dataSet.scoreTable[candidate.skillId]?.[skill.level] ?? 0 : 0;
+    const score = candidate ? dataSet.scoreTable[candidate.skillId]?.[level] ?? 0 : 0;
     const meta: SkillMeta | undefined = candidate
       ? dataSet.skills.find((skillMeta) => skillMeta.id === candidate.skillId)
       : undefined;
 
     return {
       ...skill,
+      level,
       skillId: candidate?.skillId ?? null,
       skillName: meta?.name ?? skill.skillName,
       grade: meta?.grade ?? skill.grade,

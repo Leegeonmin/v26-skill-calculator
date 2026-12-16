@@ -12,6 +12,7 @@ interface SkillSelectProps {
   disabled?: boolean;
   metaText?: string;
   slotNumber?: number;
+  levelControl?: React.ReactNode;
   collapseOnMobileAfterSelect?: boolean;
 }
 
@@ -24,13 +25,14 @@ function SkillSelect({
   disabled = false,
   metaText,
   slotNumber,
+  levelControl,
   collapseOnMobileAfterSelect = false,
 }: SkillSelectProps) {
   const [keyword, setKeyword] = useState("");
   const [isMobileCollapsed, setIsMobileCollapsed] = useState(false);
 
   const filteredOptions = useMemo(() => {
-    const lowerKeyword = keyword.trim().toLowerCase();
+    const lowerKeyword = keyword.replace(/\s/g, "").toLowerCase();
     const excludedBaseNames = new Set(
       excludedSkillIds
         .map((skillId) => options.find((skill) => skill.id === skillId))
@@ -45,7 +47,7 @@ function SkillSelect({
           excludedBaseNames.has(normalizeSkillBaseName(skill.name)));
       if (isExcluded) return false;
       if (!lowerKeyword) return true;
-      return skill.name.toLowerCase().includes(lowerKeyword);
+      return skill.name.replace(/\s/g, "").toLowerCase().includes(lowerKeyword);
     });
   }, [options, excludedSkillIds, keyword, value]);
 
@@ -80,7 +82,15 @@ function SkillSelect({
         </span>
         <input
           type="text"
+          lang="ko"
+          inputMode="text"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          enterKeyHint="search"
           placeholder="스킬 검색"
+          aria-label={label + " 검색"}
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           disabled={disabled}
@@ -88,7 +98,7 @@ function SkillSelect({
       </div>
 
       <div className="selected-skill-row">
-        <p>현재 선택:</p>
+        {!levelControl && <p>현재 선택:</p>}
         <span
           className="skill-grade-text"
           style={
@@ -100,7 +110,7 @@ function SkillSelect({
         >
           {selectedSkill?.name ?? "선택 안 됨"}
         </span>
-        {metaText ? <small>{metaText.replace("점수 ", "기본 점수 ")}</small> : null}
+        {levelControl ?? (metaText ? <small>{metaText.replace("점수 ", "기본 점수 ")}</small> : null)}
         {canCollapseSelection ? (
           <button
             type="button"

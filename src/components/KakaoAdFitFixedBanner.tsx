@@ -43,6 +43,11 @@ function useKakaoAdFitScript(enabled: boolean) {
       script.async = true;
       script.type = "text/javascript";
       script.dataset.v26KakaoAdfit = "true";
+      const updateAdState = (failed: boolean) => {
+        if (script.isConnected) document.body.classList.toggle("adfit-unavailable", failed);
+      };
+      script.onerror = () => updateAdState(true);
+      script.onload = () => updateAdState(false);
       script.src = KAKAO_ADFIT_SCRIPT_SRC;
       document.body.appendChild(script);
     });

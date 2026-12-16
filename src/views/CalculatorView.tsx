@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import SkillSelect from "../components/SkillSelect";
 import type { GameDataSet } from "../data/gameData";
 import type { CardType, SkillLevel, SkillMeta } from "../types";
@@ -51,6 +51,7 @@ interface CalculatorViewProps {
   getSkillScoreLabel: (score: number | undefined) => string;
   mobileMidAd?: ReactNode;
   pcInlineAd?: ReactNode;
+  mobileScore?: ReactNode;
 }
 
 function getMobileDefaultLevel(cardType: CardType, selectedCount: number): SkillLevel {
@@ -91,6 +92,7 @@ export default function CalculatorView({
   getSkillScoreLabel,
   mobileMidAd,
   pcInlineAd,
+  mobileScore,
 }: CalculatorViewProps) {
   const skillLevelOptions = useMemo(() => getSkillLevelOptions(activeCardType), [activeCardType]);
   const currentSkills = useMemo(
@@ -136,35 +138,7 @@ export default function CalculatorView({
       skillScores.skill3,
     ]
   );
-  const [mobileSelectedSkills, setMobileSelectedSkills] = useState<MobileSkillDraft[]>(() =>
-    currentSkills.map((skill) => ({
-      id: skill.id,
-      level: skill.level,
-    }))
-  );
   const [mobileKeyword, setMobileKeyword] = useState("");
-  const [mobilePendingSkillId, setMobilePendingSkillId] = useState("");
-  const [mobilePendingLevel, setMobilePendingLevel] = useState<SkillLevel>(
-    getMobileDefaultLevel(activeCardType, 0)
-  );
-
-  useEffect(() => {
-    startTransition(() => {
-      setMobileSelectedSkills(
-        currentSkills.map((skill) => ({
-          id: skill.id,
-          level: skill.level,
-        }))
-      );
-    });
-  }, [currentSkills]);
-
-  useEffect(() => {
-    const nextDefaultLevel = getMobileDefaultLevel(activeCardType, mobileSelectedSkills.length);
-    startTransition(() => {
-      setMobilePendingLevel(nextDefaultLevel);
-    });
-  }, [activeCardType, mobileSelectedSkills.length]);
 
   useEffect(() => {
     if (skillLevelOptions.includes(level1)) {
@@ -191,14 +165,14 @@ export default function CalculatorView({
   }, [activeCardType, level3, setLevel3, skillLevelOptions]);
 
   const mobileExcludedIds = useMemo(
-    () => mobileSelectedSkills.map((skill) => skill.id),
-    [mobileSelectedSkills]
+    () => currentSkills.map((skill) => skill.id),
+    [currentSkills]
   );
 
   const mobileSearchResults = useMemo(() => {
-    const lowerKeyword = mobileKeyword.trim().toLowerCase();
+    const lowerKeyword = mobileKeyword.replace(/\s/g, "").toLowerCase();
     const selectedBaseNames = new Set(
-      mobileSelectedSkills
+      currentSkills
         .map((selectedSkill) => filteredSkills.find((skill) => skill.id === selectedSkill.id))
         .filter((skill): skill is SkillMeta => Boolean(skill))
         .map((skill) => normalizeSkillBaseName(skill.name))
@@ -216,19 +190,13 @@ export default function CalculatorView({
         return true;
       }
 
-      return skill.name.toLowerCase().includes(lowerKeyword);
+      return skill.name.replace(/\s/g, "").toLowerCase().includes(lowerKeyword);
     });
-  }, [filteredSkills, mobileExcludedIds, mobileKeyword, mobileSelectedSkills]);
+  }, [filteredSkills, mobileExcludedIds, mobileKeyword, currentSkills]);
 
-  const mobilePendingSkill = filteredSkills.find((skill) => skill.id === mobilePendingSkillId);
-  const mobilePendingScore = mobilePendingSkillId
-    ? gameData.scoreTable[mobilePendingSkillId]?.[mobilePendingLevel]
-    : undefined;
-  const shouldShowMobileBuilder = mobileSelectedSkills.length < 3;
+  const shouldShowMobileBuilder = currentSkills.length < 3;
 
   const applyMobileSkills = (nextSkills: MobileSkillDraft[]) => {
-    setMobileSelectedSkills(nextSkills);
-
     const [skillA, skillB, skillC] = nextSkills;
 
     setSkill1(skillA?.id ?? "");
@@ -239,48 +207,80 @@ export default function CalculatorView({
     setLevel3(skillC?.level ?? getMobileDefaultLevel(activeCardType, 2));
   };
 
-  const handleMobileAdd = () => {
-    if (!mobilePendingSkillId || mobileSelectedSkills.length >= 3) {
-      return;
-    }
-
-    const pendingSkill = filteredSkills.find((skill) => skill.id === mobilePendingSkillId);
-    const selectedBaseNames = new Set(
-      mobileSelectedSkills
-        .map((selectedSkill) => filteredSkills.find((skill) => skill.id === selectedSkill.id))
-        .filter((skill): skill is SkillMeta => Boolean(skill))
-        .map((skill) => normalizeSkillBaseName(skill.name))
-    );
-
-    if (pendingSkill && selectedBaseNames.has(normalizeSkillBaseName(pendingSkill.name))) {
-      setMobilePendingSkillId("");
-      return;
-    }
-
-    const nextSkills = [
-      ...mobileSelectedSkills,
-      { id: mobilePendingSkillId, level: mobilePendingLevel },
-    ];
-
-    applyMobileSkills(nextSkills);
+  const handleMobileAdd = (id: string) => {
+    if (!shouldShowMobileBuilder) return;
+    applyMobileSkills([...currentSkills, { id, level: getMobileDefaultLevel(activeCardType, currentSkills.length) }]);
     setMobileKeyword("");
-    setMobilePendingSkillId("");
-    setMobilePendingLevel(getMobileDefaultLevel(activeCardType, nextSkills.length));
   };
 
   const handleMobileRemove = (index: number) => {
-    const nextSkills = mobileSelectedSkills.filter((_, currentIndex) => currentIndex !== index);
+    const nextSkills = currentSkills.filter((_, currentIndex) => currentIndex !== index);
     applyMobileSkills(nextSkills);
   };
 
   return (
     <>
-      <div className="mobile-live-summary">
-        <div className="mobile-live-summary-head">
-          <strong>현재 결과</strong>
-          <span style={{ color: resultGradeColor }}>{judgeGrade}</span>
+      {shouldShowMobileBuilder && (
+        <div className="mobile-calc-builder">
+          <div className="mobile-calc-search">
+            <div className="calc-search-head"><strong>스킬 선택</strong><span>{currentSkills.length} / 3</span></div>
+            <div className="skill-search-wrap">
+              <span className="skill-search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" className="ui-icon">
+                  <path
+                    d="M10 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0-2a8 8 0 1 0 4.9 14.33l4.38 4.39 1.42-1.42-4.39-4.38A8 8 0 0 0 10 2Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </span>
+              <input
+                type="text"
+                aria-label="스킬 검색"
+                placeholder="스킬 이름을 검색하세요"
+                value={mobileKeyword}
+                onChange={(e) => setMobileKeyword(e.target.value)}
+              />
+            </div>
+
+            <div className="mobile-calc-search-results" key={currentSkills.length}>
+              {mobileSearchResults.length === 0 ? (
+                <div className="skill-empty">검색 결과가 없습니다.</div>
+              ) : (
+                mobileSearchResults.map((skill) => {
+                  const color = SKILL_GRADE_COLORS[skill.grade] ?? "#111827";
+                  const darkColor = SKILL_GRADE_DARK_COLORS[skill.grade] ?? "#f8fbff";
+
+                  return (
+                    <button
+                      key={skill.id}
+                      type="button"
+                      className="mobile-skill-search-option skill-grade-text"
+                      style={
+                        {
+                          "--skill-grade-color": color,
+                          "--skill-grade-dark-color": darkColor,
+                        } as import("react").CSSProperties
+                      }
+                      onClick={() => handleMobileAdd(skill.id)}
+                    >
+                      <span>{skill.name}</span><span aria-hidden="true">＋</span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
         </div>
-        <div className="mobile-live-summary-stats">
+      )}
+
+      {pcInlineAd}
+      {mobileMidAd}
+      <div className={mobileScore ? "mobile-live-summary cut-combo" : "mobile-live-summary"}>
+        <div className="mobile-live-summary-head">
+          <strong>{mobileScore ? "현재 조합" : "현재 결과"}</strong>
+          {!mobileScore && <span style={{ color: resultGradeColor }}>{judgeGrade}</span>}
+        </div>
+        {!mobileScore && <div className="mobile-live-summary-stats">
           {activeCardType === "impact" ? (
             <>
               <div>1옵 포함 {gameData ? impactTotalScoreWithFirst : "-"}</div>
@@ -289,19 +289,35 @@ export default function CalculatorView({
           ) : (
             <div>점수 {gameData ? totalScore : "-"}</div>
           )}
-        </div>
+        </div>}
         <div className="mobile-current-skill-list">
-          {mobileSelectedSkills.length === 0 ? (
+          {currentSkills.length === 0 ? (
             <div className="mobile-current-skill-empty">등록된 스킬이 없습니다.</div>
           ) : (
             currentSkills.map((skill, index) => (
               <div key={`${skill.id}-${index}`} className="mobile-current-skill-item">
                 <div className="mobile-current-skill-copy">
-                  <strong style={{ color: skill.color }}>{skill.meta?.name}</strong>
-                  <span>
-                    {skill.level}레벨 · {skill.score ?? "-"}
-                  </span>
+                  <strong
+                    className="skill-grade-text"
+                    style={{
+                      "--skill-grade-color": skill.color,
+                      "--skill-grade-dark-color": skill.meta && SKILL_GRADE_DARK_COLORS[skill.meta.grade],
+                    } as React.CSSProperties}
+                  >
+                    {skill.meta?.name}
+                  </strong>
                 </div>
+                <select
+                  aria-label={skill.meta?.name + " 레벨"}
+                  value={skill.level}
+                  onChange={e => {
+                    const slot = [resolvedSkill1, resolvedSkill2, resolvedSkill3].indexOf(skill.id);
+                    [setLevel1, setLevel2, setLevel3][slot](Number(e.target.value) as SkillLevel);
+                  }}
+                >
+                  {skillLevelOptions.map(level => <option key={level} value={level}>Lv.{level}</option>)}
+                </select>
+                <b>{skill.score?.toFixed(2) ?? "-"}</b>
                 <button
                   type="button"
                   className="mobile-current-skill-remove"
@@ -314,180 +330,36 @@ export default function CalculatorView({
             ))
           )}
         </div>
+        {mobileScore}
       </div>
 
-      {mobileMidAd}
-
-      {shouldShowMobileBuilder && (
-        <div className="mobile-calc-builder">
-          <div className="mobile-calc-search">
-            <div className="skill-search-wrap">
-              <span className="skill-search-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" className="ui-icon">
-                  <path
-                    d="M10 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0-2a8 8 0 1 0 4.9 14.33l4.38 4.39 1.42-1.42-4.39-4.38A8 8 0 0 0 10 2Z"
-                    fill="currentColor"
-                  />
-                </svg>
-              </span>
-              <input
-                type="text"
-                placeholder="스킬 검색"
-                value={mobileKeyword}
-                onChange={(e) => setMobileKeyword(e.target.value)}
-              />
-            </div>
-
-            {mobilePendingSkill ? (
-              <div className="mobile-pending-skill-card">
-                <div className="mobile-pending-skill-copy">
-                  <strong
-                    className="skill-grade-text"
-                    style={
-                      {
-                        "--skill-grade-color": SKILL_GRADE_COLORS[mobilePendingSkill.grade] ?? "#111827",
-                        "--skill-grade-dark-color":
-                          SKILL_GRADE_DARK_COLORS[mobilePendingSkill.grade] ?? "#f8fbff",
-                      } as import("react").CSSProperties
-                    }
-                  >
-                    {mobilePendingSkill.name}
-                  </strong>
-                  <span>레벨을 고른 뒤 입력 버튼을 누르세요.</span>
-                </div>
-                <button
-                  type="button"
-                  className="mobile-pending-skill-reset"
-                  onClick={() => {
-                    setMobilePendingSkillId("");
-                    setMobileKeyword("");
-                  }}
-                >
-                  다시 선택
-                </button>
-              </div>
-            ) : (
-              <div className="mobile-calc-search-results">
-                {mobileSearchResults.length === 0 ? (
-                  <div className="skill-empty">검색 결과가 없습니다.</div>
-                ) : (
-                  mobileSearchResults.map((skill) => {
-                    const color = SKILL_GRADE_COLORS[skill.grade] ?? "#111827";
-                    const darkColor = SKILL_GRADE_DARK_COLORS[skill.grade] ?? "#f8fbff";
-
-                    return (
-                      <button
-                        key={skill.id}
-                        type="button"
-                        className="mobile-skill-search-option skill-grade-text"
-                        style={
-                          {
-                            "--skill-grade-color": color,
-                            "--skill-grade-dark-color": darkColor,
-                          } as import("react").CSSProperties
-                        }
-                        onClick={() => setMobilePendingSkillId(skill.id)}
-                      >
-                        {skill.name}
-                      </button>
-                    );
-                  })
-                )}
-              </div>
-            )}
-          </div>
-
-          <div className="mobile-calc-add-row">
-            <select
-              value={mobilePendingLevel}
-              onChange={(e) => setMobilePendingLevel(Number(e.target.value) as SkillLevel)}
-              disabled={!mobilePendingSkillId}
-            >
-              {skillLevelOptions.map((level) => (
-                <option key={level} value={level}>
-                  {level} 레벨
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              className="toggle-btn active mobile-calc-add-btn"
-              onClick={handleMobileAdd}
-              disabled={!mobilePendingSkillId}
-            >
-              입력
-            </button>
-          </div>
-
-          <div className="mobile-calc-add-meta">
-            <span>{mobilePendingSkill?.name ?? "스킬을 선택하세요."}</span>
-            <strong>{mobilePendingSkillId ? getSkillScoreLabel(mobilePendingScore) : ""}</strong>
-          </div>
-        </div>
-      )}
-
-      {pcInlineAd}
-
       <div className="skill-grid">
-        <div className="skill-col">
-          <SkillSelect
-            label="스킬 1"
-            value={resolvedSkill1}
-            options={filteredSkills}
-            slotNumber={1}
-            excludedSkillIds={[resolvedSkill2, resolvedSkill3]}
-            onChange={setSkill1}
-            metaText={getSkillScoreLabel(skillScores.skill1)}
-          />
-          <select
-            value={level1}
-            onChange={(e) => setLevel1(Number(e.target.value) as SkillLevel)}
-          >
-            {skillLevelOptions.map((level) => (
-              <option key={level} value={level}>
-                {level} 레벨
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="skill-col">
-          <SkillSelect
-            label="스킬 2"
-            value={resolvedSkill2}
-            options={filteredSkills}
-            slotNumber={2}
-            excludedSkillIds={[resolvedSkill1, resolvedSkill3]}
-            onChange={setSkill2}
-            metaText={getSkillScoreLabel(skillScores.skill2)}
-          />
-          <select value={level2} onChange={(e) => setLevel2(Number(e.target.value) as SkillLevel)}>
-            {skillLevelOptions.map((level) => (
-              <option key={level} value={level}>
-                {level} 레벨
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="skill-col">
-          <SkillSelect
-            label="스킬 3"
-            value={resolvedSkill3}
-            options={filteredSkills}
-            slotNumber={3}
-            excludedSkillIds={[resolvedSkill1, resolvedSkill2]}
-            onChange={setSkill3}
-            metaText={getSkillScoreLabel(skillScores.skill3)}
-          />
-          <select value={level3} onChange={(e) => setLevel3(Number(e.target.value) as SkillLevel)}>
-            {skillLevelOptions.map((level) => (
-              <option key={level} value={level}>
-                {level} 레벨
-              </option>
-            ))}
-          </select>
-        </div>
+        {[
+          { id: resolvedSkill1, level: level1, setLevel: setLevel1, setSkill: setSkill1, score: skillScores.skill1 },
+          { id: resolvedSkill2, level: level2, setLevel: setLevel2, setSkill: setSkill2, score: skillScores.skill2 },
+          { id: resolvedSkill3, level: level3, setLevel: setLevel3, setSkill: setSkill3, score: skillScores.skill3 },
+        ].map((slot, index, slots) => (
+          <div key={index} className="skill-col">
+            <SkillSelect
+              label={"스킬 " + (index + 1)}
+              value={slot.id}
+              options={filteredSkills}
+              slotNumber={index + 1}
+              excludedSkillIds={slots.filter(other => other !== slot).map(other => other.id)}
+              onChange={slot.setSkill}
+              metaText={getSkillScoreLabel(slot.score)}
+              levelControl={
+                <select
+                  aria-label={"스킬 " + (index + 1) + " 레벨"}
+                  value={slot.level}
+                  onChange={e => slot.setLevel(Number(e.target.value) as SkillLevel)}
+                >
+                  {skillLevelOptions.map(level => <option key={level} value={level}>Lv.{level}</option>)}
+                </select>
+              }
+            />
+          </div>
+        ))}
       </div>
     </>
   );

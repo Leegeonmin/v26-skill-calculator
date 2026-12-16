@@ -1145,6 +1145,16 @@ function App() {
     setlineupDraftAverageScore(summary.averageScore);
   };
 
+  const clearLineupDraft = () => {
+    setlineupDraftPlayers([]);
+    setlineupDraftImageName(null);
+    setlineupDraftRole(null);
+    setlineupDraftRawResponse(null);
+    setlineupDraftTotalScore(0);
+    setlineupDraftAverageScore(0);
+    setlineupDraftPublicUploadId(null);
+  };
+
   const handlelineupSavedraft = async () => {
     if (!lineupDraftRole) {
       setlineupUploadError("저장할 라인업 기록이 없습니다.");
@@ -1201,13 +1211,7 @@ function App() {
 
       setlineupSavedUpload(savedUpload);
       setlineupUploads(uploads);
-      setlineupDraftPlayers([]);
-      setlineupDraftImageName(null);
-      setlineupDraftRole(null);
-      setlineupDraftRawResponse(null);
-      setlineupDraftTotalScore(0);
-      setlineupDraftAverageScore(0);
-      setlineupDraftPublicUploadId(null);
+      clearLineupDraft();
     } catch (error) {
       setlineupUploadError(error instanceof Error ? error.message : "라인업 기록 저장에 실패했습니다.");
     } finally {
@@ -1218,7 +1222,7 @@ function App() {
   const handleOpenPublicLineupSnapshot = (upload: LineupSkillSavedUpload) => {
     const summary = calculateLineupSkillSummary(upload.selected_players);
     setlineupUploadError(null);
-    setlineupSavedUpload(upload);
+    setlineupSavedUpload(null);
     setlineupDraftPublicUploadId(upload.id);
     setlineupDraftPlayers(upload.selected_players);
     setlineupDraftImageName(upload.image_name);
@@ -1395,8 +1399,11 @@ function App() {
         ) : (
           <svg viewBox="0 0 24 24" className="ui-icon">
             <path
-              d="M20.2 15.6A8.2 8.2 0 0 1 8.4 3.8 8.2 8.2 0 1 0 20.2 15.6Z"
-              fill="currentColor"
+                d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinejoin="round"
+                fill="none"
             />
           </svg>
         )}
@@ -1500,10 +1507,7 @@ function App() {
           ) : toolView === "notice" ? (
             <NoticeView themeAction={themeToggle} onGoHome={handleGoHome} />
           ) : toolView === "skillCompareBeta" ? (
-            <SkillCompareBetaView
-              themeAction={themeToggle}
-              onGoHome={handleGoHome}
-            />
+            <SkillCompareBetaView />
           ) : toolView === "lineupSkill" ? (
             <LineupSkillView
               authenticated={Boolean(authSession)}
@@ -1517,10 +1521,7 @@ function App() {
               draftTotalScore={lineupDraftTotalScore}
               draftAverageScore={lineupDraftAverageScore}
               saving={lineupSaving}
-              themeAction={themeToggle}
-              onGoogleLogin={() => void handleGoogleLogin("lineupSkill")}
-              onGoogleLogout={() => void handleGoogleLogout()}
-              onAddManualPlayer={handleAddManuallineupPlayer}
+                            onAddManualPlayer={handleAddManuallineupPlayer}
               onCreateManualDeck={handleCreateManualLineupDeck}
               onPlayerSelectedChange={handlelineupPlayerSelectedChange}
               onPlayerNameChange={handlelineupPlayerNameChange}
@@ -1529,10 +1530,10 @@ function App() {
               onPlayerStarterHandChange={handlelineupPlayerStarterHandChange}
               onSkillChange={handleLineupSkillChange}
               onSkillLevelChange={handleLineupSkillLevelChange}
+              onCancelDraft={() => { clearLineupDraft(); setlineupUploadError(null); }}
               onSaveDraft={() => void handlelineupSavedraft()}
               onSelectSnapshot={handleOpenPublicLineupSnapshot}
               onDeleteSnapshot={(uploadId) => void handleDeletePublicLineupSnapshot(uploadId)}
-              onGoHome={handleGoHome}
             />
           ) : toolView === "trainingRedistribution" ? (
             <TrainingRedistributionView

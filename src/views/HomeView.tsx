@@ -1,7 +1,5 @@
-import { IconGlyph } from "../components/AppChrome";
-import { useEffect, useState, type CSSProperties } from "react";
-import { getGameDataSet } from "../data/gameData";
-import { SKILL_GRADE_COLORS, SKILL_GRADE_DARK_COLORS } from "../data/uiColors";
+import { ToolGroups, ToolIcon, ToolMenu } from "../components/ToolMenu";
+import { useEffect, useState } from "react";
 import { getCurrentSeason, getMobileHomeTopRankings } from "../lib/ranking";
 import type { ToolView } from "../types";
 import type { RankingCategory, RankingRow } from "../types/ranking";
@@ -12,111 +10,14 @@ type HomeViewProps = {
   currentUserId?: string | null;
 };
 
-type HomeWidget = {
-  view: Exclude<ToolView, "home">;
-  icon: "trophy" | "calculator" | "sparkles" | "compare" | "zap" | "users" | "flame" | "scan" | "notice" | "chart" | "userScan" | "quiz";
-  title: string;
-  description: string;
-  meta: string;
-};
-
-type HomeWidgetSection = {
-  id: string;
-  title: string;
-  description: string;
-  grouped: boolean;
-  widgets: HomeWidget[];
-};
-
-const HOME_WIDGET_SECTIONS: HomeWidgetSection[] = [
-  {
-    id: "calculator",
-    title: "계산기",
-    description: "직접 계산하거나 고스변 화면을 비교합니다.",
-    grouped: true,
-    widgets: [
-      {
-        view: "calculator",
-        icon: "calculator",
-        title: "스킬 점수 계산기",
-        description: "카드의 스킬 점수 계산",
-        meta: "Skill Score",
-      },
-      {
-        view: "skillCompareBeta",
-        icon: "compare",
-        title: "고스변 점수 비교",
-        description: "고스변 화면의 기존/변경 후보 스킬을 좌우로 비교합니다.",
-        meta: "SKILL CHANGE DIFF",
-      },
-      {
-        view: "lineupSkill",
-        icon: "userScan",
-        title: "라인업 스킬",
-        description: "타자/투수 라인업 9명의 스킬을 저장하고, 이후 필요한 선수만 열어서 수정합니다.",
-        meta: "DECK SKILL",
-      },
-      {
-        view: "trainingRedistribution",
-        icon: "sparkles",
-        title: "훈련 재분배 확률",
-        description: "파정선/변구 합계의 상위 확률과 기대 횟수를 계산합니다.",
-        meta: "TRAINING ODDS",
-      },
-    ],
-  },
-  {
-    id: "simulators",
-    title: "시뮬레이터",
-    description: "스킬 변경권 결과를 돌려보고 목표까지 걸리는 횟수를 확인합니다.",
-    grouped: true,
-    widgets: [
-      {
-        view: "simulator",
-        icon: "chart",
-        title: "고스변 시뮬",
-        description: "인게임 내 고급스킬변경권과 같은 기능 + 원하는 등급까지 자동 롤",
-        meta: "Advanced Roll",
-      },
-      {
-        view: "impactChange",
-        icon: "zap",
-        title: "임팩트 변경 시뮬",
-        description: "나는 일반 스킬 변경권으로 몇번을 돌려야 2메가 뜰까?",
-        meta: "Impact Roll",
-      },
-      {
-        view: "skillMarble",
-        icon: "calculator",
-        title: "임팩트 스킬 마블 계산기",
-        description: "임팩트 1옵 고정 후 기존 2,3옵보다 높거나 낮을 확률을 계산합니다.",
-        meta: "Impact Marble",
-      },
-      {
-        view: "majorSkillMarble",
-        icon: "calculator",
-        title: "메이저 스킬 마블 계산기",
-        description: "메이저 스킬 하나를 바꿀 때 더 높거나 낮은 후보를 점수순으로 봅니다.",
-        meta: "Major Marble",
-      },
-    ],
-  },
-  {
-    id: "challenge",
-    title: "랭킹 챌린지",
-    description: "하루 한 번 기록하고 이번 주 최고 점수를 경쟁합니다.",
-    grouped: false,
-    widgets: [
-      {
-        view: "ranking",
-        icon: "trophy",
-        title: "고스변 랭킹챌린지",
-        description: "하루 한 번 기록하고 이번 주 최고 점수 경쟁",
-        meta: "Leaderboard",
-      },
-    ],
-  },
-];
+const features = [
+  ["calc", "calculator", "스킬 점수 계산기", "점수와 사용컷 확인", "카드별 스킬 점수와 랭킹 사용컷 확인"],
+  ["chart", "simulator", "고스변 시뮬", "목표 등급까지 돌리기", "목표 등급까지 스킬 변경 시뮬레이션"],
+  ["team", "lineupSkill", "라인업 스킬", "선수 9명 점수 비교", "타자와 투수 9명의 스킬 점수 비교"],
+  ["compare", "skillCompareBeta", "스킬 점수 비교", "변경 전후 비교", "두 스킬 조합의 점수와 등급 비교"],
+  ["marble", "skillMarble", "임팩트 스킬 마블", "점수 상승 확률", "고정 1옵 기준 점수 상승 확률 확인"],
+  ["bulb", "majorSkillMarble", "전구갈이", "메이저 교체 후보", "메이저 스킬 교체 후보와 점수 차이 비교"],
+] as const;
 
 const RANKING_CATEGORY_LABELS: Record<RankingCategory, string> = {
   hitter: "타자",
@@ -129,26 +30,24 @@ function formatRankScore(score: number) {
   }).format(score);
 }
 
-function getHomeRankSkillItems(row: RankingRow) {
-  const gameData = getGameDataSet({
-    playerType: row.category === "hitter" ? "hitter" : "pitcher",
-    pitcherRole: "starter",
-  });
-
-  return row.current_skills.skillIds.map((skillId, index) => {
-    const skill = gameData?.skills.find((item) => item.id === skillId);
-    return {
-      key: `${row.entry_id}-${skillId}-${index}`,
-      name: skill?.name ?? skillId ?? "-",
-      color: skill ? SKILL_GRADE_COLORS[skill.grade] : "var(--text)",
-      darkColor: skill ? SKILL_GRADE_DARK_COLORS[skill.grade] : "var(--text)",
-    };
-  });
-}
-
 // Shared with NoticeView; keep this colocated with the home announcement source.
 // eslint-disable-next-line react-refresh/only-export-components
 export const NOTICE_ITEMS = [
+  {
+    date: "2026.12.16",
+    title: "투수와 타자 랭킹 사용컷 추가",
+    body: "스킬 3개를 입력하면 카드와 보직에 따라 랭킹 챌린지 사용컷과 다음 목표까지의 점수 차이를 확인할 수 있습니다.",
+  },
+  {
+    date: "2026.12.16",
+    title: "골든글러브 9·10레벨 지원",
+    body: "골든글러브도 스킬 점수 계산과 라인업에서 9·10레벨을 선택할 수 있습니다. 기본 레벨은 6/6/6입니다.",
+  },
+  {
+    date: "2026.12.16",
+    title: "전업 지명타자 · 연결 고리 추가",
+    body: "타자 전업 지명타자와 불펜 연결 고리의 조건별 잠정 점수를 반영했습니다. 연결 고리는 팀 버프를 제외한 점수입니다.",
+  },
   {
     date: "2026.11.12",
     title: "타자 스킬 백투백 홈런 추가",
@@ -282,7 +181,7 @@ export default function HomeView({
   currentUserId,
 }: HomeViewProps) {
   void homeChangeMessage;
-  const [mobileRankingState, setMobileRankingState] = useState<{
+  const [ranking, setRanking] = useState<{
     category: RankingCategory;
     rankings: RankingRow[];
     status: "loading" | "idle" | "error";
@@ -291,15 +190,6 @@ export default function HomeView({
     rankings: [],
     status: "loading",
   });
-
-  const primaryWidgets: HomeWidget[] = [
-    HOME_WIDGET_SECTIONS[0].widgets[0],
-    HOME_WIDGET_SECTIONS[0].widgets[3],
-    HOME_WIDGET_SECTIONS[1].widgets[2],
-    HOME_WIDGET_SECTIONS[1].widgets[3],
-    HOME_WIDGET_SECTIONS[1].widgets[0],
-    HOME_WIDGET_SECTIONS[0].widgets[2],
-  ];
 
   useEffect(() => {
     let mounted = true;
@@ -316,7 +206,7 @@ export default function HomeView({
           return;
         }
 
-        setMobileRankingState({
+        setRanking({
           category: selectedCategory,
           rankings,
           status: "idle",
@@ -326,7 +216,7 @@ export default function HomeView({
           return;
         }
 
-        setMobileRankingState({
+        setRanking({
           category: selectedCategory,
           rankings: [],
           status: "error",
@@ -342,182 +232,58 @@ export default function HomeView({
   }, []);
 
   return (
-    <main className="home-stage" aria-label="v26-lab 홈">
-      <div className="home-gradient-aura" aria-hidden="true" />
-      <div className="home-particle-field" aria-hidden="true">
-        {Array.from({ length: 18 }, (_, index) => (
-          <span key={index} style={{ "--particle-index": index } as CSSProperties} />
+    <main className="hub hub-home" aria-label="v26-lab 홈">
+      <div className="heading">
+        <h1>주요 도구</h1>
+        <ToolMenu onSelectView={onSelectView} />
+      </div>
+      <div className="grid">
+        {features.map(([icon, view, title, short, description]) => (
+          <button key={view} className={"feature feature-" + icon} onClick={() => onSelectView(view)}>
+            <span className="icon"><ToolIcon name={icon} /></span>
+            <span>
+              <strong>{title}</strong>
+              <small><span className="short">{short}</span><span className="desktop">{description}</span></small>
+            </span>
+            <span className="jump"><ToolIcon name="arrow" /></span>
+          </button>
         ))}
       </div>
-      <section className="home-dashboard" aria-label="주요 도구">
-        <div className="home-primary-panel">
-          <div className="home-primary-grid">
-            {primaryWidgets.map((widget) => (
-              <button
-                key={widget.view}
-                type="button"
-                className={`home-widget home-widget-${widget.view}`}
-                onClick={() => onSelectView(widget.view)}
-              >
-                <span className="home-widget-icon" aria-hidden="true">
-                  <IconGlyph name={widget.icon} className="ui-icon" />
-                </span>
-                <span className="home-widget-copy">
-                  <strong>{widget.title}</strong>
-                  <span>{widget.description}</span>
-                </span>
-                <span className="home-widget-arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" className="ui-icon">
-                    <path
-                      d="M9.29 6.71 13.59 11H4v2h9.59l-4.3 4.29 1.42 1.42L17.41 12l-6.7-6.71-1.42 1.42Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                </span>
-              </button>
-            ))}
+      <div className="feed">
+        <section className="hub-panel">
+          <div className="heading">
+            <h2><ToolIcon name="bell" />최근 업데이트</h2>
+            <button className="more" onClick={() => onSelectView("notice")}>더보기<ToolIcon name="arrow" /></button>
           </div>
-        </div>
-      </section>
-
-      <div className="home-feed-grid">
-        <section className="home-mobile-rank-dashboard" aria-labelledby="home-mobile-rank-title">
-          <div className="home-mobile-rank-head">
-            <div>
-              <span>랭킹 챌린지</span>
-              <h2 id="home-mobile-rank-title">
-                고스변 {RANKING_CATEGORY_LABELS[mobileRankingState.category]} TOP 3
-              </h2>
-            </div>
-            <button type="button" onClick={() => onSelectView("ranking")}>
-              참여하기
-            </button>
-          </div>
-          <div className="home-mobile-rank-list">
-            {mobileRankingState.status === "loading" ? (
-              <p className="home-mobile-rank-empty">랭킹을 불러오는 중입니다.</p>
-            ) : mobileRankingState.status === "error" || mobileRankingState.rankings.length === 0 ? (
-              <p className="home-mobile-rank-empty">아직 표시할 랭킹이 없습니다.</p>
-            ) : (
-              mobileRankingState.rankings.map((row) => (
-                <button
-                  key={row.entry_id}
-                  type="button"
-                  className={`home-mobile-rank-card ${
-                    row.user_id === currentUserId ? "is-current-user" : ""
-                  }`}
-                  onClick={() => onSelectView("ranking")}
-                >
-                  <span className="home-mobile-rank-position">{row.rank_position}</span>
-                  {row.user_id === currentUserId && (
-                    <span className="home-mobile-rank-me-badge">MY</span>
-                  )}
-                  <span className="home-mobile-rank-user">
-                    <strong>{row.display_name ?? "자동 닉네임"}</strong>
-                  </span>
-                  <span className="home-mobile-rank-score">{formatRankScore(row.current_score)}</span>
-                  <span className="home-mobile-rank-skills">
-                    {getHomeRankSkillItems(row).map((skill) => (
-                      <span key={skill.key}>
-                        <strong
-                          className="skill-grade-text"
-                          style={
-                            {
-                              "--skill-grade-color": skill.color,
-                              "--skill-grade-dark-color": skill.darkColor,
-                            } as CSSProperties
-                          }
-                        >
-                          {skill.name}
-                        </strong>
-                      </span>
-                    ))}
-                  </span>
-                </button>
-              ))
-            )}
-          </div>
-        </section>
-
-        <section className="home-updates" aria-labelledby="home-updates-title">
-          <div className="home-section-title-row">
-            <h2 id="home-updates-title">최근 업데이트</h2>
-            <button type="button" onClick={() => onSelectView("notice")}>
-              더보기
-            </button>
-          </div>
-          <div className="home-update-list">
-            {NOTICE_ITEMS.slice(0, 3).map((item, index) => (
-              <button
-                key={`${item.date}-${item.title}`}
-                type="button"
-                className="home-update-item"
-                onClick={() => onSelectView("notice")}
-              >
-                <span className="home-update-dot" aria-hidden="true" />
-                <strong>{item.title}</strong>
-                <em>{index === 1 ? "이벤트" : "업데이트"}</em>
-                <time>{item.date.replace("2026.", "")}</time>
-              </button>
-            ))}
-          </div>
-        </section>
-      </div>
-
-      <section className="home-all-tools" aria-labelledby="home-all-tools-title">
-        <div className="home-section-title-row">
-          <h2 id="home-all-tools-title">전체 도구</h2>
-        </div>
-        <div className="home-widget-grid">
-          {HOME_WIDGET_SECTIONS.flatMap((section) => section.widgets).map((widget) => (
-            <button
-              key={widget.view}
-              type="button"
-              className={`home-widget home-widget-${widget.view}`}
-              onClick={() => onSelectView(widget.view)}
-            >
-              <span className="home-widget-icon" aria-hidden="true">
-                <IconGlyph name={widget.icon} className="ui-icon" />
-              </span>
-              <span className="home-widget-copy">
-                <span className="home-widget-meta">{widget.meta}</span>
-                <strong>{widget.title}</strong>
-                <span>{widget.description}</span>
-              </span>
-              <span className="home-widget-arrow" aria-hidden="true">
-                <svg viewBox="0 0 24 24" className="ui-icon">
-                  <path
-                    d="M9.29 6.71 13.59 11H4v2h9.59l-4.3 4.29 1.42 1.42L17.41 12l-6.7-6.71-1.42 1.42Z"
-                    fill="currentColor"
-                  />
-                </svg>
-              </span>
+          {NOTICE_ITEMS.slice(0, 3).map((item, index) => (
+            <button className="row" key={item.title} onClick={() => onSelectView("notice")}>
+              {item.title}{index === 0 && <em>NEW</em>}
+              <time>{item.date.slice(5)}</time>
             </button>
           ))}
-          <button
-            type="button"
-            className="home-widget home-widget-notice"
-            onClick={() => onSelectView("notice")}
-          >
-            <span className="home-widget-icon" aria-hidden="true">
-              <IconGlyph name="notice" className="ui-icon" />
-            </span>
-            <span className="home-widget-copy">
-              <span className="home-widget-meta">Notice</span>
-              <strong>공지사항</strong>
-              <span>업데이트 내역과 문의를 확인합니다.</span>
-            </span>
-            <span className="home-widget-arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24" className="ui-icon">
-                <path
-                  d="M9.29 6.71 13.59 11H4v2h9.59l-4.3 4.29 1.42 1.42L17.41 12l-6.7-6.71-1.42 1.42Z"
-                  fill="currentColor"
-                />
-              </svg>
-            </span>
-          </button>
+        </section>
+        <section className="hub-panel">
+          <div className="heading">
+            <h2><ToolIcon name="cup" />고스변 {RANKING_CATEGORY_LABELS[ranking.category]} TOP 3</h2>
+            <button className="more" onClick={() => onSelectView("ranking")}>참여하기<ToolIcon name="arrow" /></button>
           </div>
-      </section>
+          {ranking.rankings.length === 0 && (
+            <p className="rank-empty">{ranking.status === "loading" ? "랭킹을 불러오는 중입니다."
+              : ranking.status === "error" ? "랭킹을 불러오지 못했어요." : "아직 표시할 랭킹이 없습니다."}</p>
+          )}
+          {ranking.rankings.map(row => (
+            <button key={row.entry_id} className="row" onClick={() => onSelectView("ranking")}>
+              <i className={row.rank_position === 1 ? "gold" : row.rank_position === 3 ? "bronze" : ""}>{row.rank_position}</i>
+              <span className="rank-name">{row.display_name ?? "자동 닉네임"}</span>
+              {currentUserId === row.user_id && <em>MY</em>}
+              <small>{ranking.category === "hitter" ? "타자" : "선발"}</small>
+              <b>{formatRankScore(row.current_score)}</b>
+            </button>
+          ))}
+        </section>
+      </div>
+      <div className="heading"><h2>전체 도구</h2></div>
+      <div className="hub-panel"><ToolGroups onSelectView={onSelectView} /></div>
 
       <nav className="home-site-links" aria-label="사이트 정보">
         <a href="/about">소개</a>

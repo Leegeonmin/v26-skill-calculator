@@ -156,10 +156,10 @@ const pages = [
   },
   {
     path: "/major-skill-marble",
-    title: "메이저 스킬 마블 계산기 | CPBV LAB",
+    title: "전구갈이 | CPBV LAB",
     description:
       "선택한 메이저 스킬 하나가 다른 메이저 스킬로 바뀔 때 더 높은 후보와 낮은 후보를 점수순으로 비교합니다.",
-    heading: "메이저 스킬 마블 계산기",
+    heading: "전구갈이",
     intro:
       "카드 타입, 선수 타입, 현재 스킬 3개를 기준으로 바꿀 메이저 스킬의 후보를 확인합니다.",
     sections: [

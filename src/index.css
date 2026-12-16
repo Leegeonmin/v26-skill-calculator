@@ -1,23 +1,23 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css");
 
 :root {
-  --bg: #f1f2f0;
-  --text: #24272f;
-  --muted: #6f746f;
-  --panel: #fbfbf8;
-  --line: #d9ded8;
-  --line-strong: #b9c1b8;
-  --accent: #3c4658;
-  --accent-strong: #2f3848;
+  --bg: #f3f6fa;
+  --text: #18243b;
+  --muted: #5b6c84;
+  --panel: #fff;
+  --line: #dde5ef;
+  --line-strong: #afbed2;
+  --accent: #2871de;
+  --accent-strong: #18243b;
   --accent-hover: #252c38;
   --accent-contrast: #ffffff;
   --accent-soft-bg: rgba(72, 82, 99, 0.09);
   --accent-soft-border: rgba(72, 82, 99, 0.17);
   --accent-soft-text: #374151;
-  --accent-soft: #ecefed;
+  --accent-soft: #edf4ff;
   --shadow: 0 18px 40px rgba(41, 48, 43, 0.08);
   --shadow-soft: 0 8px 24px rgba(41, 48, 43, 0.05);
-  --radius-lg: 24px;
+  --radius-lg: 20px;
   --radius-md: 16px;
 }
 
@@ -431,10 +431,7 @@ html {
 body {
   margin: 0;
   overflow-x: hidden;
-  background:
-    radial-gradient(circle at top left, rgba(74, 86, 78, 0.08), transparent 32%),
-    radial-gradient(circle at top right, rgba(76, 84, 102, 0.06), transparent 28%),
-    linear-gradient(180deg, #fbfbf8 0%, #f1f2f0 52%, #e9ede9 100%);
+  background: var(--bg);
   color: var(--text);
   font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   line-height: 1.5;
@@ -457,10 +454,7 @@ select {
   min-width: 0;
   overflow-x: hidden;
   padding: 0 14px 32px;
-  background:
-    radial-gradient(circle at top left, rgba(74, 86, 78, 0.08), transparent 32%),
-    radial-gradient(circle at top right, rgba(76, 84, 102, 0.06), transparent 28%),
-    linear-gradient(180deg, #fbfbf8 0%, #f1f2f0 52%, #e9ede9 100%);
+  background: var(--bg);
   color: var(--text);
   transition:
     background 220ms ease,
@@ -559,7 +553,8 @@ select {
   display: none;
 }
 
-@media (min-width: 1600px) {
+/* 1380px content + two 196px gutters (16 offset, 160 ad, 20 gap) and scrollbar. */
+@media (min-width: 1800px) and (min-height: 810px) {
   .kakao-adfit-side-banner {
     display: flex;
   }
@@ -9652,66 +9647,6 @@ input {
   background: color-mix(in srgb, var(--accent-soft) 40%, white);
 }
 
-.mobile-pending-skill-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: #fff;
-}
-
-.mobile-pending-skill-copy {
-  min-width: 0;
-  display: grid;
-  gap: 4px;
-}
-
-.mobile-pending-skill-copy span {
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.mobile-pending-skill-reset {
-  flex-shrink: 0;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #fff;
-  color: #475569;
-  font-size: 0.82rem;
-  font-weight: 700;
-  padding: 8px 12px;
-}
-
-.mobile-calc-add-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: center;
-}
-
-.mobile-calc-add-btn {
-  min-width: 82px;
-  justify-content: center;
-}
-
-.mobile-calc-add-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  color: var(--muted);
-  font-size: 0.88rem;
-}
-
-.mobile-calc-add-meta strong {
-  color: #1d4ed8;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-
 .mobile-skill-chip-list {
   display: flex;
   gap: 8px;
@@ -10310,7 +10245,6 @@ input {
 .app-bg[data-theme="dark"] .mobile-live-summary,
 .app-bg[data-theme="dark"] .mobile-calc-builder,
 .app-bg[data-theme="dark"] .mobile-current-skill-item,
-.app-bg[data-theme="dark"] .mobile-pending-skill-card,
 .app-bg[data-theme="dark"] .mobile-skill-search-option {
   background: rgba(15, 23, 42, 0.78);
   border-color: rgba(148, 163, 184, 0.24);
@@ -11005,7 +10939,6 @@ input {
 .app-bg[data-theme="dark"] .toggle-btn,
 .app-bg[data-theme="dark"] .control-reset-btn,
 .app-bg[data-theme="dark"] .mobile-current-skill-remove,
-.app-bg[data-theme="dark"] .mobile-pending-skill-reset,
 .app-bg[data-theme="dark"] .home-widget-arrow {
   background: rgba(15, 23, 42, 0.72);
   border-color: rgba(148, 163, 184, 0.26);

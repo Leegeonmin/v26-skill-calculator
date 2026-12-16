@@ -1,9 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import SkillSelect from "../components/SkillSelect";
-import {
-  KakaoAdFitMobileMidBanner,
-  KakaoAdFitSkillScoreBanner,
-} from "../components/KakaoAdFitFixedBanner";
+import { SkillRow, SkillPicker, ScoreHero, Points } from "../components/SkillTools";
+import { KakaoAdFitSkillScoreBanner, KakaoAdFitMobileMidBanner } from "../components/KakaoAdFitFixedBanner";
 import type {
   CalculatorMode,
   HitterBattingSide,
@@ -79,11 +76,11 @@ function formatScore(score: number) {
 
 function OutcomeList({ title, outcomes }: { title: string; outcomes: SkillMarbleOutcome[] }) {
   return (
-    <section className="skill-marble-outcome-section">
+    <section className="st-card">
       <h3>{title}</h3>
-      <div className="skill-marble-outcome-list">
+      <div className="st-examples">
         {outcomes.map((outcome) => (
-          <div key={`${outcome.skill2.id}-${outcome.skill3.id}`} className="skill-marble-outcome-row">
+          <div key={`${outcome.skill2.id}-${outcome.skill3.id}`} className="st-row">
             <span>
               {outcome.skill2.name} / {outcome.skill3.name}
             </span>
@@ -279,81 +276,14 @@ export default function SkillMarbleCalculatorView({
     hitterBattingSide === "switch" ? "양타" : hitterBattingSide === "left" ? "좌타" : "우타";
   const leftLabel = mode === "hitter" ? "좌타" : "좌투";
   const rightLabel = mode === "hitter" ? "우타" : "우투";
-  const marbleModeLabel = marbleMode === "oneMajor" ? "1메 확정" : "2메 확정";
-
+  const probabilities = [
+    { title: "상승", value: result?.betterProbability ?? 0, color: "#12ae88" },
+    { title: "비슷함 (±1점)", value: result?.similarProbability ?? 0, color: "#90a7c6" },
+    { title: "하락", value: result?.worseProbability ?? 0, color: "#ed7183" },
+  ];
   return (
-    <div className="skill-marble-shell skill-marble-simple">
-      <section className="skill-marble-hero-card">
-        <div className="skill-marble-hero-copy">
-          <span>Skill Marble</span>
-          <h2>{marbleModeLabel}</h2>
-          <p>{selectedSkillMeta.skill1?.name ?? "1번 스킬"} 고정</p>
-        </div>
-
-        <div className="skill-marble-mode-cards" aria-label="마블 적용">
-          <button
-            type="button"
-            className={`skill-marble-mode-card ${marbleMode === "oneMajor" ? "active" : ""}`}
-            onClick={() => onMarbleModeChange("oneMajor")}
-          >
-            <strong>1메 확정</strong>
-            <span>2번 메이저</span>
-          </button>
-          <button
-            type="button"
-            className={`skill-marble-mode-card ${marbleMode === "twoMajor" ? "active" : ""}`}
-            onClick={() => onMarbleModeChange("twoMajor")}
-          >
-            <strong>2메 확정</strong>
-            <span>2번 + 3번 메이저</span>
-          </button>
-        </div>
-      </section>
-
-      <section className="skill-marble-result-panel">
-        {!result ? (
-          <div className="skill-marble-empty-state">
-            고정 1번 스킬과 기존 2, 3번 스킬을 입력하면 확률이 표시됩니다.
-          </div>
-        ) : (
-          <>
-            <div className="skill-marble-score-strip">
-              <div>
-                <span>현재 2,3옵 점수</span>
-                <strong>{formatScore(result.currentScore)}</strong>
-              </div>
-              <div>
-                <span>마블 평균 점수</span>
-                <strong>{formatScore(result.expectedScore)}</strong>
-              </div>
-            </div>
-
-            <div className="skill-marble-probability-grid">
-              <div className="skill-marble-probability-card better">
-                <span>높아질 확률</span>
-                <strong>{formatProbability(result.betterProbability)}</strong>
-              </div>
-              <div className="skill-marble-probability-card equal">
-                <span>비슷</span>
-                <strong>{formatProbability(result.similarProbability)}</strong>
-                <small>{result.similarScoreRangeLabel}</small>
-              </div>
-              <div className="skill-marble-probability-card worse">
-                <span>낮아질 확률</span>
-                <strong>{formatProbability(result.worseProbability)}</strong>
-              </div>
-            </div>
-          </>
-        )}
-      </section>
-
-      <section className="skill-marble-setup-panel">
-        <div className="skill-marble-setup-head">
-          <h3>조건</h3>
-          <span>임팩트 전용</span>
-        </div>
-
-        <div className="skill-marble-compact-controls">
+    <>
+      <section className="st-controls">
           <div className="control-section">
             <label>대상</label>
             <div className="toggle-row toggle-row-modes">
@@ -473,89 +403,53 @@ export default function SkillMarbleCalculatorView({
               </div>
             </>
           )}
-        </div>
       </section>
       <KakaoAdFitSkillScoreBanner enabled />
       <KakaoAdFitMobileMidBanner enabled />
-
-      <section className="skill-marble-skill-panel">
-        <div className="skill-marble-setup-head">
-          <h3>기존 스킬셋</h3>
-          <span>1옵 잠금</span>
-        </div>
-        <div className="skill-marble-skill-grid">
-          <div className="skill-marble-slot-card">
-            <SkillSelect
-              label="1번 스킬"
-              value={resolvedSkill1}
-              options={marbleSkillPool}
-              excludedSkillIds={[resolvedSkill2, resolvedSkill3]}
-              onChange={setSkill1}
-              metaText="1옵 잠금"
-              slotNumber={1}
-              collapseOnMobileAfterSelect
-            />
-          </div>
-          <div className="skill-marble-slot-card">
-            <SkillSelect
-              label="2번 스킬"
-              value={resolvedSkill2}
-              options={marbleSkillPool}
-              excludedSkillIds={[resolvedSkill1, resolvedSkill3]}
-              onChange={setSkill2}
-              metaText={`현재 Lv.${level2}`}
-              slotNumber={2}
-              collapseOnMobileAfterSelect
-            />
-            <label className="skill-marble-inline-level">
-              기존 2번 레벨
-              <select value={level2} onChange={(event) => setLevel2(Number(event.target.value) as SkillLevel)}>
-                {[5, 6, 7, 8].map((level) => (
-                  <option key={level} value={level}>
-                    Lv.{level}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className="skill-marble-slot-card">
-            <SkillSelect
-              label="3번 스킬"
-              value={resolvedSkill3}
-              options={marbleSkillPool}
-              excludedSkillIds={[resolvedSkill1, resolvedSkill2]}
-              onChange={setSkill3}
-              metaText={`현재 Lv.${level3}`}
-              slotNumber={3}
-              collapseOnMobileAfterSelect
-            />
-            <label className="skill-marble-inline-level">
-              기존 3번 레벨
-              <select value={level3} onChange={(event) => setLevel3(Number(event.target.value) as SkillLevel)}>
-                {[5, 6, 7, 8].map((level) => (
-                  <option key={level} value={level}>
-                    Lv.{level}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        </div>
-      </section>
-
-      {result && (
-        <section className="skill-marble-outcomes">
-          <OutcomeList title="높아질 때 예시" outcomes={result.betterExamples} />
-          <OutcomeList title="낮아질 때 예시" outcomes={result.worseExamples} />
+      <ScoreHero label="점수가 높아질 확률" value={result ? formatProbability(result.betterProbability) : "—"}
+        unit="" note={result ? "기존 2·3번 합계보다 1점 초과 상승" : "고정 1옵과 2·3번 스킬을 선택해 주세요."}>
+        <small>기대 점수</small><strong>{result ? formatScore(result.expectedScore) + "점" : "—"}</strong>
+      </ScoreHero>
+      <div className="st-pair">
+        <section className="st-card">
+          <div className="st-row st-head"><h2>기존 스킬</h2><span className="st-chip">1번 고정</span></div>
+          {[
+            { id: resolvedSkill1, level: 6 as const, choose: setSkill1, setLevel: undefined },
+            { id: resolvedSkill2, level: level2, choose: setSkill2, setLevel: setLevel2 },
+            { id: resolvedSkill3, level: level3, choose: setSkill3, setLevel: setLevel3 },
+          ].map((slot, index, slots) => (
+            <SkillRow key={index} index={index} level={slot.level} levels={[5, 6, 7, 8]} setLevel={slot.setLevel}
+              highlight={index === 0} score={gameData.scoreTable[slot.id]?.[slot.level]}>
+              <SkillPicker label={index + 1 + "번 스킬"} options={marbleSkillPool} value={slot.id}
+                exclude={slots.filter(other => other !== slot).map(other => other.id)}
+                change={slot.choose} />
+            </SkillRow>
+          ))}
+          <Points label="2·3번 합계" value={result?.currentScore ?? null} />
         </section>
-      )}
-
-      <p className="impact-note">
-        {marbleMode === "oneMajor"
-          ? "1메 확정은 2번 슬롯을 메이저 확정으로 보고 계산합니다."
-          : "2메 확정은 2번과 3번 슬롯을 모두 메이저 확정으로 보고 계산합니다."}{" "}
-        결과 점수는 {result?.marbleLevelLabel ?? "Lv.5 + Lv.5"} 기준이며, 현재 선택은 {battingSideLabel} 스킬풀을 사용합니다.
-      </p>
-    </div>
+        <section className="st-card">
+          <h2>결과 확률</h2>
+          <div className="st-seg">
+            <button aria-pressed={marbleMode === "oneMajor"} onClick={() => onMarbleModeChange("oneMajor")}>1메 확정</button>
+            <button aria-pressed={marbleMode === "twoMajor"} onClick={() => onMarbleModeChange("twoMajor")}>2메 확정</button>
+          </div>
+          {result && <div className="st-graph" aria-hidden="true">
+            {probabilities.map(({ title, value, color }) =>
+              <span key={title} style={{ flex: value, backgroundColor: color }} />)}
+          </div>}
+          {probabilities.map(({ title, value, color }) => (
+            <div className="st-row st-prob" key={title}>
+              <span><i style={{ backgroundColor: color }} />{title}</span>
+              <b>{result ? formatProbability(value) : "—"}</b>
+            </div>
+          ))}
+          <p className="st-hint">{marbleMode === "oneMajor" ? "2번 메이저 확정" : "2·3번 메이저 확정"} · {result?.marbleLevelLabel ?? "Lv.5 + Lv.5"} · {mode === "hitter" ? battingSideLabel : starterHand === "left" ? "좌투" : "우투"}</p>
+        </section>
+      </div>
+      {result && <div className="st-pair">
+        <OutcomeList title="높아질 때 예시" outcomes={result.betterExamples} />
+        <OutcomeList title="낮아질 때 예시" outcomes={result.worseExamples} />
+      </div>}
+    </>
   );
 }
