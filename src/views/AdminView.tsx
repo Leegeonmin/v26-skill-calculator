@@ -1,4 +1,7 @@
+import AdminInquiries from "../components/AdminInquiries";
+
 type AdminViewProps = {
+  session: string;
   unlocked: boolean;
   checkingSession: boolean;
   usernameInput: string;
@@ -12,6 +15,7 @@ type AdminViewProps = {
 };
 
 export default function AdminView({
+  session,
   unlocked,
   checkingSession,
   usernameInput,
@@ -91,7 +95,6 @@ export default function AdminView({
         <div>
           <p className="admin-eyebrow">Admin Access</p>
           <h1>관리자 페이지</h1>
-          <p className="admin-copy">현재 활성화된 관리자 기능이 없습니다.</p>
         </div>
 
         <div className="admin-actions">
@@ -103,6 +106,7 @@ export default function AdminView({
           </button>
         </div>
       </div>
+      <AdminInquiries session={session} />
     </div>
   );
 }

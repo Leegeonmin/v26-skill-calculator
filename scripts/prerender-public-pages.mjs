@@ -892,7 +892,7 @@ const pages = [
     sections: [
       {
         title: "문의 방법",
-        body: "메인 화면의 공지사항 위젯에서 문의 내용을 저장하거나 이메일 leeqwezxcasd@gmail.com으로 보낼 수 있습니다.",
+        body: "로그인 없이 비공개 문의를 남기고 문의 비밀번호로 답변을 볼 수 있습니다. 이메일 문의는 leeqwezxcasd@gmail.com으로 보내주세요.",
       },
       {
         title: "작성 예시",

@@ -1,3 +1,4 @@
+import PrivateInquiries from "../components/PrivateInquiries";
 import { useEffect, type ReactNode } from "react";
 
 type InfoPageKey =
@@ -1521,7 +1522,7 @@ const INFO_PAGES: Record<InfoPageKey, InfoPage> = {
         body: (
           <ul>
             <li>랭킹 기능 사용 시 Google 로그인 기본 프로필 정보와 닉네임</li>
-            <li>문의 제출 시 사용자가 직접 입력한 연락처와 문의 내용</li>
+            <li>비공개 문의 내용과 답변, 접수 시각, 로그인한 사용자의 계정 식별자 또는 비회원 문의 확인용 비밀번호 해시</li>
             <li>라인업 스킬 저장 시 선수명, 카드 타입, 보직 또는 포지션, 스킬명, 스킬 레벨, 계산 점수와 평균 점수</li>
             <li>서비스 개선을 위한 익명 사용 이벤트, 접속 환경, 페이지 성능 정보</li>
           </ul>
@@ -1660,7 +1661,7 @@ const INFO_PAGES: Record<InfoPageKey, InfoPage> = {
         title: "문의 방법",
         body: (
           <p>
-            메인 화면의 공지사항 위젯에서 문의 내용을 저장할 수 있습니다. 이메일 문의는
+            비공개 문의의 답변은 접수 목록에서 확인할 수 있습니다. 이메일 문의는
             <a href="mailto:leeqwezxcasd@gmail.com"> leeqwezxcasd@gmail.com</a>로 보내주세요.
           </p>
         ),
@@ -2010,12 +2011,13 @@ const REVIEW_SUPPLEMENT_SECTIONS: Partial<Record<InfoPageKey, InfoPage["sections
 };
 
 type InfoPageViewProps = {
+  signedInUserId: string | null;
   page: InfoPageKey;
   themeAction?: ReactNode;
   onGoHome: () => void;
 };
 
-export default function InfoPageView({ page, themeAction, onGoHome }: InfoPageViewProps) {
+export default function InfoPageView({ signedInUserId, page, themeAction, onGoHome }: InfoPageViewProps) {
   const content = INFO_PAGES[page];
   const sections = [...content.sections, ...(REVIEW_SUPPLEMENT_SECTIONS[page] ?? [])];
 
@@ -2066,6 +2068,7 @@ export default function InfoPageView({ page, themeAction, onGoHome }: InfoPageVi
         </div>
       </div>
 
+      {page === "contact" && <PrivateInquiries key={signedInUserId ?? "guest"} signedIn={Boolean(signedInUserId)} />}
       <section className="info-page-card">
         {sections.map((section) => (
           <article key={section.title} className="info-page-section">

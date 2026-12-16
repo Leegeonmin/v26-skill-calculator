@@ -1410,6 +1410,7 @@ function App() {
         <div className="app-shell">
           <Suspense fallback={null}>
             <AdminView
+              session={window.sessionStorage.getItem(ADMIN_SESSION_KEY) ?? ""}
               unlocked={adminUnlocked}
               checkingSession={adminCheckingSession}
               usernameInput={adminUsernameInput}
@@ -1453,7 +1454,7 @@ function App() {
           />
           <AppChrome>
             <KakaoAdFitMobileTopBanner enabled={shouldShowKakaoAdFit} />
-            <InfoPageView page={infoPageKey} themeAction={themeToggle} onGoHome={handleGoHome} />
+            <InfoPageView signedInUserId={authSession?.user.id ?? null} page={infoPageKey} themeAction={themeToggle} onGoHome={handleGoHome} />
           </AppChrome>
           <footer className="app-footer">
             <nav className="footer-links" aria-label="사이트 정보">
