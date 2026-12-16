@@ -2,6 +2,8 @@
 .ld-page > .st-row .st-seg { background:var(--panel); margin:0; min-width:154px; border:1px solid var(--line); }
 .ld-page > .st-row .st-seg button[aria-pressed=true] { background:var(--text); color:var(--panel); }
 .ld-page > .st-seg button[aria-pressed=true] { background:var(--st-soft); box-shadow:inset 0 0 0 1px var(--st-blue); }
+.ld-target-label { margin-top:18px; flex-wrap:wrap; }
+.ld-target-label + .st-seg { margin-top:7px; }
 .ld-page .st-hero { margin-top:15px; }
 .ld-page .st-hero > div:first-child { flex:1; }
 .ld-page .st-hero > div+div { padding-inline:3%; border-left:1px solid #ffffff36; }
@@ -41,8 +43,8 @@
 .ld-name small { margin-top:3px; font-weight:500; }
 .ld-name small span { display:inline-block; max-width:100%; }
 .ld-name small span+span:before { content:'·'; padding:0 4px; }
-.ld-weak .ld-number small { color:var(--st-red); }
-.ld-best .ld-number small { color:var(--st-blue); }
+.ld-number .ld-short { color:var(--st-red); }
+.ld-number .ld-met { color:var(--st-green); }
 .ld-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .ld-fields label { font-size:13px; color:var(--muted); }
 .ld-fields :is(input,select) { display:block; width:100%; margin-top:5px; min-height:42px; }

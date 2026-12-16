@@ -550,7 +550,6 @@ export default function LineupSkillView({
 
   function startDeck() {
     switchDeck(role);
-    setFocus(0);
     onCreateManualDeck(role);
   }
 
@@ -744,25 +743,29 @@ export default function LineupSkillView({
         <div><small>덱 평균</small><b>{average.toFixed(2)}</b></div>
         <div><small>{TARGETS[goal]} 달성</small><b>{eligible ? `${met} / ${eligible}` : "—"}</b></div>
       </section>
-      <div className="st-seg" aria-label="목표 순위">{TARGETS.map((target,i)=>
+      <div className="st-row ld-target-label">
+        <b id="ld-target-title">목표 랭킹 선택</b>
+        <small>선수별 목표컷과의 점수 차이</small>
+      </div>
+      <div className="st-seg" role="group" aria-labelledby="ld-target-title">{TARGETS.map((target,i)=>
         <button key={target} aria-pressed={goal===i} onClick={()=>setGoal(i)}>{target}</button>)}</div>
       <div className="ld-grid">
         <section className="ld-list">
           <div className="ld-heading">
             <div className="st-row"><h2>{formatDeckName(role)}</h2><button className="ld-sort" aria-pressed={sortLow} onClick={()=>setSortLow(!sortLow)}>
-              {sortLow?"↑ 달성률순":role==="hitter"?"타순 ⇅":"등록순 ⇅"}</button></div>
-            <small>BEST는 종결컷 대비 1위 · 교체 추천은 목표 미달 중 달성률 최하위</small>
+              {sortLow?"↑ 종결 달성률순":role==="hitter"?"타순 ⇅":"등록순 ⇅"}</button></div>
+            <small>BEST는 종결컷 대비 달성률 1위, 교체 추천은 목표 미달 선수 중 종결컷 대비 달성률이 가장 낮은 선수예요.</small>
             {eligible === roster.length && met === eligible && <small className="ld-success">전원 {TARGETS[goal]} 목표 달성</small>}
             {eligible < roster.length && <small>입력 중이거나 목표컷이 없는 선수는 달성 집계에서 제외해요.</small>}
             {!editing && <input type="search" aria-label="라인업 검색" placeholder="선수·보직·스킬 검색" value={deckQuery} onChange={e=>{setDeckQuery(e.target.value);setFocus(null)}}/>}
           </div>
           {!visible.length && <p className="ld-heading">검색 결과가 없습니다.</p>}
           {visible.map(row => {
-            const {player:p,index,ratio,gap} = row;
-            const active = row === current;
+            const {player:p,index,gap} = row;
+            const active = wide ? row === current : focus === index;
             return <div key={p.sourceRow} className="ld-entry">
               <button className={"ld-player"+(row===best?" ld-best":row===weak?" ld-weak":"")+(active?" ld-active":"")}
-                aria-expanded={active && (focus!==null || wide)} onClick={()=>selectPlayer(focus===index && !wide?null:index)}>
+                aria-expanded={active} onClick={()=>selectPlayer(active && !wide?null:index)}>
                 <span className="ld-pos">{role==="pitcher"?p.position:(index+1)+"번"}</span>
                 <span className="ld-name">
                   {row===best && <span className="ld-gem"><svg width="17" height="16" viewBox="0 0 24 20" aria-hidden="true">
@@ -774,10 +777,14 @@ export default function LineupSkillView({
                   <small>{p.skills.map(s=><span key={s.slot}>{s.skillId?s.skillName+" "+s.level:"미선택"}</span>)}</small>
                 </span>
                 <span className="ld-number"><strong>{p.totalScore.toFixed(2)}</strong>
-                  <small>{!p.selected?"제외":!row.complete?"입력 중":ratio===null?"종결컷 없음":"종결 "+(ratio*100).toFixed(2)+"%"}</small>
-                  {row===weak && <small>{gap?.toFixed(2)}점 부족</small>}</span>
+                  <small className={gap === null ? "" : gap > 0 ? "ld-short" : "ld-met"}>
+                    {!p.selected ? "제외" : !row.complete ? "입력 중" : gap === null ? "기준 없음"
+                      : gap > 0 ? "−" + gap.toFixed(2) + "점 부족"
+                      : gap < 0 ? "달성 +" + (-gap).toFixed(2) + "점" : "목표 달성"}
+                  </small>
+                </span>
               </button>
-              {active && focus!==null && !wide && editor()}
+              {active && !wide && editor()}
             </div>
           })}
         </section>
@@ -818,7 +825,7 @@ export default function LineupSkillView({
                       className="public-lineup-saved-row public-lineup-review-row"
                       onClick={() => {
                         onSelectSnapshot(upload);
-                        switchDeck(upload.role); setFocus(0);
+                        switchDeck(upload.role);
                       }}
                     >
                       <strong>{formatDeckName(upload.role)} 임시 기록</strong>

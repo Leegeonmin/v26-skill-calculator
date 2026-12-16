@@ -1310,7 +1310,8 @@ function renderHtml(template, page) {
     `<meta name="twitter:description" content="${escapeHtml(page.description)}" />`
   );
   html = setCanonical(html, canonicalUrl);
-  return html.replace('<div id="root"></div>', `<div id="root">${renderPageContent(page)}</div>`);
+  // The static guide is only a fallback for browsers without JavaScript.
+  return html.replace('<div id="root"></div>', `<div id="root"></div><noscript>${renderPageContent(page)}</noscript>`);
 }
 
 const template = await readFile(templatePath, "utf8");

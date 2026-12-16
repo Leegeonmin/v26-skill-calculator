@@ -83,14 +83,6 @@ const LineupSkillView = lazy(() => import("./views/LineupSkillView"));
 const TrainingRedistributionView = lazy(() => import("./views/TrainingRedistributionView"));
 const ToolboxStage = lazy(() => import("./views/ToolboxStage"));
 
-function ViewFallback() {
-  return (
-    <main className="main-stage" aria-busy="true">
-      <p className="lineup-copy">로딩 중...</p>
-    </main>
-  );
-}
-
 const DEFAULT_MODE: CalculatorMode = "hitter";
 const DEFAULT_VIEW: ToolView = "home";
 const DEFAULT_HITTER_POSITION_GROUP: HitterPositionGroup = "fielder";
@@ -1416,7 +1408,7 @@ function App() {
     return (
       <div className="app-bg" data-theme={theme}>
         <div className="app-shell">
-          <Suspense fallback={<ViewFallback />}>
+          <Suspense fallback={null}>
             <AdminView
               unlocked={adminUnlocked}
               checkingSession={adminCheckingSession}
@@ -1497,7 +1489,7 @@ function App() {
           <KakaoAdFitMobileTopBanner enabled={shouldShowKakaoAdFit} />
           {authError && <p className="auth-error">{authError}</p>}
 
-          <Suspense fallback={<ViewFallback />}>
+          <Suspense fallback={null}>
           {toolView === "home" ? (
             <HomeView
               onSelectView={handleToolViewChange}
