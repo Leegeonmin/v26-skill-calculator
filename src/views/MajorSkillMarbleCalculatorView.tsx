@@ -214,11 +214,6 @@ export default function MajorSkillMarbleCalculatorView({
   onCardTypeChange,
 }: MajorSkillMarbleCalculatorViewProps) {
   const [preferredSlot, setPreferredSlot] = useState<ChangeSlot>(1);
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = "전구갈이 | CPBV LAB";
-    return () => { document.title = previousTitle; };
-  }, []);
   const [tableSetterRunRange, setTableSetterRunRange] =
     useState<HitterTableSetterRunRange>("142-plus");
   const [fiveToolRange, setFiveToolRange] = useState<HitterFiveToolRange>("275-299");

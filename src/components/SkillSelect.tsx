@@ -1,12 +1,15 @@
 ﻿import { useMemo, useState } from "react";
-import type { SkillMeta } from "../types";
+import type { SkillLevel, SkillMeta, SkillScoreTable } from "../types";
 import { SKILL_GRADE_COLORS, SKILL_GRADE_DARK_COLORS } from "../data/uiColors";
-import { normalizeSkillBaseName } from "../utils/skillChangeRollCore";
+import { searchSkills } from "../utils/skillSearch";
+import SkillSearchInput from "./SkillSearchInput";
 
 interface SkillSelectProps {
   label: string;
   value: string;
   options: SkillMeta[];
+  scoreTable: SkillScoreTable;
+  level: SkillLevel;
   excludedSkillIds?: string[];
   onChange: (skillId: string) => void;
   disabled?: boolean;
@@ -20,6 +23,8 @@ function SkillSelect({
   label,
   value,
   options,
+  scoreTable,
+  level,
   excludedSkillIds = [],
   onChange,
   disabled = false,
@@ -31,25 +36,10 @@ function SkillSelect({
   const [keyword, setKeyword] = useState("");
   const [isMobileCollapsed, setIsMobileCollapsed] = useState(false);
 
-  const filteredOptions = useMemo(() => {
-    const lowerKeyword = keyword.replace(/\s/g, "").toLowerCase();
-    const excludedBaseNames = new Set(
-      excludedSkillIds
-        .map((skillId) => options.find((skill) => skill.id === skillId))
-        .filter((skill): skill is SkillMeta => Boolean(skill))
-        .map((skill) => normalizeSkillBaseName(skill.name))
-    );
-
-    return options.filter((skill) => {
-      const isExcluded =
-        skill.id !== value &&
-        (excludedSkillIds.includes(skill.id) ||
-          excludedBaseNames.has(normalizeSkillBaseName(skill.name)));
-      if (isExcluded) return false;
-      if (!lowerKeyword) return true;
-      return skill.name.replace(/\s/g, "").toLowerCase().includes(lowerKeyword);
-    });
-  }, [options, excludedSkillIds, keyword, value]);
+  const filteredOptions = useMemo(
+    () => searchSkills(options, keyword, excludedSkillIds, scoreTable, level, value),
+    [options, keyword, excludedSkillIds, scoreTable, level, value]
+  );
 
   const selectedSkill = options.find((skill) => skill.id === value);
   const selectedGrade = selectedSkill?.grade;
@@ -80,19 +70,11 @@ function SkillSelect({
             />
           </svg>
         </span>
-        <input
-          type="text"
-          lang="ko"
-          inputMode="text"
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          enterKeyHint="search"
+        <SkillSearchInput
+          label={label + " 검색"}
           placeholder="스킬 검색"
-          aria-label={label + " 검색"}
           value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
+          onChange={setKeyword}
           disabled={disabled}
         />
       </div>
@@ -123,7 +105,7 @@ function SkillSelect({
         ) : null}
       </div>
 
-      <div className="skill-result-list">
+      <div className="skill-result-list" key={level} aria-label={`Lv.${level} 점수 높은 순`}>
         {filteredOptions.length === 0 ? (
           <div className="skill-empty">검색 결과가 없습니다.</div>
         ) : (
@@ -150,7 +132,8 @@ function SkillSelect({
                   } as import("react").CSSProperties
                 }
               >
-                {skill.name}
+                <span>{skill.name}</span>
+                <small className="search-score">{scoreTable[skill.id]?.[level]?.toFixed(2) ?? "—"}</small>
               </button>
             );
           })

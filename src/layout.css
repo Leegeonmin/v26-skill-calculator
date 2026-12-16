@@ -176,6 +176,18 @@ body.has-fixed-adfit-ad:not(.adfit-unavailable) { padding-bottom: calc(114px + e
   text-align: left;
   line-height: 1.4;
 }
+.calculator-page .skill-result-list .skill-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.calculator-page .search-score {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
 .calculator-page .skill-result-list .skill-option:is(:hover,.selected),
 .calculator-page .mobile-skill-search-option:hover,
 .calculator-page .control-section .toggle-btn:not(.active):hover { background: var(--ui-soft); }

@@ -33,8 +33,8 @@ const groups = [
     ["lineupSkill", "라인업 스킬"], ["trainingRedistribution", "훈련 재분배 확률"],
   ]],
   ["시뮬레이터", [
-    ["simulator", "고스변 시뮬"], ["impactChange", "임팩트 변경 시뮬"],
-    ["skillMarble", "임팩트 스킬 마블"], ["majorSkillMarble", "전구갈이"],
+    ["simulator", "고스변 시뮬"], ["impactChange", "임팩 일스변"],
+    ["skillMarble", "스킬 마블"], ["majorSkillMarble", "전구갈이"],
   ]],
   ["랭킹 · 챌린지", [
     ["ranking", "고스변 랭킹"], ["skillQuiz", "스잘알 챌린지"],

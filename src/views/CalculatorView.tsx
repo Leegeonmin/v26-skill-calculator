@@ -4,7 +4,8 @@ import type { GameDataSet } from "../data/gameData";
 import type { CardType, SkillLevel, SkillMeta } from "../types";
 import { SKILL_GRADE_COLORS, SKILL_GRADE_DARK_COLORS } from "../data/uiColors";
 import { getSkillLevelOptions } from "../lib/toolboxHelpers";
-import { normalizeSkillBaseName } from "../utils/skillChangeRollCore";
+import { searchSkills } from "../utils/skillSearch";
+import SkillSearchInput from "../components/SkillSearchInput";
 
 type SelectedSkillMetaMap = {
   skill1?: SkillMeta;
@@ -169,30 +170,11 @@ export default function CalculatorView({
     [currentSkills]
   );
 
-  const mobileSearchResults = useMemo(() => {
-    const lowerKeyword = mobileKeyword.replace(/\s/g, "").toLowerCase();
-    const selectedBaseNames = new Set(
-      currentSkills
-        .map((selectedSkill) => filteredSkills.find((skill) => skill.id === selectedSkill.id))
-        .filter((skill): skill is SkillMeta => Boolean(skill))
-        .map((skill) => normalizeSkillBaseName(skill.name))
-    );
-
-    return filteredSkills.filter((skill) => {
-      if (
-        mobileExcludedIds.includes(skill.id) ||
-        selectedBaseNames.has(normalizeSkillBaseName(skill.name))
-      ) {
-        return false;
-      }
-
-      if (!lowerKeyword) {
-        return true;
-      }
-
-      return skill.name.replace(/\s/g, "").toLowerCase().includes(lowerKeyword);
-    });
-  }, [filteredSkills, mobileExcludedIds, mobileKeyword, currentSkills]);
+  const nextLevel = getMobileDefaultLevel(activeCardType, currentSkills.length);
+  const mobileSearchResults = useMemo(
+    () => searchSkills(filteredSkills, mobileKeyword, mobileExcludedIds, gameData.scoreTable, nextLevel),
+    [filteredSkills, mobileKeyword, mobileExcludedIds, gameData.scoreTable, nextLevel]
+  );
 
   const shouldShowMobileBuilder = currentSkills.length < 3;
 
@@ -209,7 +191,7 @@ export default function CalculatorView({
 
   const handleMobileAdd = (id: string) => {
     if (!shouldShowMobileBuilder) return;
-    applyMobileSkills([...currentSkills, { id, level: getMobileDefaultLevel(activeCardType, currentSkills.length) }]);
+    applyMobileSkills([...currentSkills, { id, level: nextLevel }]);
     setMobileKeyword("");
   };
 
@@ -223,7 +205,7 @@ export default function CalculatorView({
       {shouldShowMobileBuilder && (
         <div className="mobile-calc-builder">
           <div className="mobile-calc-search">
-            <div className="calc-search-head"><strong>스킬 선택</strong><span>{currentSkills.length} / 3</span></div>
+            <div className="calc-search-head"><strong>스킬 선택 · Lv.{nextLevel} 점수순</strong><span>{currentSkills.length} / 3</span></div>
             <div className="skill-search-wrap">
               <span className="skill-search-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" className="ui-icon">
@@ -233,12 +215,11 @@ export default function CalculatorView({
                   />
                 </svg>
               </span>
-              <input
-                type="text"
-                aria-label="스킬 검색"
+              <SkillSearchInput
+                label="스킬 검색"
                 placeholder="스킬 이름을 검색하세요"
                 value={mobileKeyword}
-                onChange={(e) => setMobileKeyword(e.target.value)}
+                onChange={setMobileKeyword}
               />
             </div>
 
@@ -263,7 +244,9 @@ export default function CalculatorView({
                       }
                       onClick={() => handleMobileAdd(skill.id)}
                     >
-                      <span>{skill.name}</span><span aria-hidden="true">＋</span>
+                      <span>{skill.name}</span>
+                      <small className="search-score">{gameData.scoreTable[skill.id]?.[nextLevel]?.toFixed(2) ?? "—"}</small>
+                      <span aria-hidden="true">＋</span>
                     </button>
                   );
                 })
@@ -344,6 +327,8 @@ export default function CalculatorView({
               label={"스킬 " + (index + 1)}
               value={slot.id}
               options={filteredSkills}
+              scoreTable={gameData.scoreTable}
+              level={slot.level}
               slotNumber={index + 1}
               excludedSkillIds={slots.filter(other => other !== slot).map(other => other.id)}
               onChange={slot.setSkill}

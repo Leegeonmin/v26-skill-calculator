@@ -240,6 +240,8 @@ body:has(.st-dialog[open]) { overflow: hidden; }
   .st-page :is(h2,h3) { font-size: 16px; }
   .st-tabs { margin-top: 12px; padding: 4px; border-radius: 13px; }
   .st-tabs a { font-size: 13px; padding: 10px 0; letter-spacing: -.065em; }
+  .st-tabs a[href="/impact-change/"] { flex: 1.25; }
+  .st-tabs a[href="/simulator/"] { flex: .85; }
   .st-title { margin: 14px 0; }
   .st-page .st-controls { padding: 12px; gap: 10px; border-radius: 16px; }
   .st-page .st-controls .control-section { gap: 3px; }

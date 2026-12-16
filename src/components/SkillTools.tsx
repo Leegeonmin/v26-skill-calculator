@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SkillLevel, SkillMeta, ToolView } from "../types";
 import { normalizeSkillBaseName } from "../utils/skillChangeRollCore";
 import { SKILL_GRADE_COLORS, SKILL_GRADE_DARK_COLORS } from "../data/uiColors";
@@ -7,12 +7,18 @@ import "./SkillTools.css";
 const tabs = [
   ["skillCompareBeta", "점수 비교", "skill-compare"],
   ["simulator", "고스변", "simulator"],
-  ["impactChange", "임팩 변경", "impact-change"],
-  ["skillMarble", "임팩 마블", "skill-marble"],
+  ["impactChange", "임팩 일스변", "impact-change"],
+  ["skillMarble", "스킬 마블", "skill-marble"],
   ["majorSkillMarble", "전구갈이", "major-skill-marble"],
 ] as const;
 
 export function ToolHeading({ view, title, reset }: { view: ToolView; title: string; reset: () => void }) {
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = title + " | CPBV LAB";
+    return () => { document.title = previousTitle; };
+  }, [title]);
+
   return <>
     <nav className="st-tabs" aria-label="스킬 도구">
       {tabs.map(([key, label, path]) =>

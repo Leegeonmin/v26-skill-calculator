@@ -220,10 +220,10 @@ export default function ToolboxStage({
       : toolView === "simulator"
         ? "고스변 시뮬"
         : toolView === "skillMarble"
-          ? "임팩트 스킬 마블 계산기"
+          ? "스킬 마블"
           : toolView === "majorSkillMarble"
             ? "전구갈이"
-          : "임팩트 변경 시뮬";
+          : "임팩 일스변";
   const pageClassName =
     toolView === "calculator"
       ? "calculator-page"
@@ -347,7 +347,7 @@ export default function ToolboxStage({
   const impactControlCard = (
     <>
       <div className="st-setup-head">
-        <h2>임팩트 스킬 변경 설정</h2>
+        <h2>임팩 일스변 설정</h2>
       </div>
 
       <div className="st-setup">
