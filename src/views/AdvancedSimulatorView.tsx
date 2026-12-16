@@ -1,4 +1,4 @@
-import { KakaoAdFitSkillScoreBanner } from "../components/KakaoAdFitFixedBanner";
+import { KakaoAdFitMobileResultBanner, KakaoAdFitSkillScoreBanner } from "../components/KakaoAdFitFixedBanner";
 import { useRollPreview } from "../components/useRollPreview";
 import { SimulationSkills } from "../components/SimulationSkills";
 import { ScoreHero, SkillPicker, Odds } from "../components/SkillTools";
@@ -109,6 +109,7 @@ export default function AdvancedSimulatorView({
           options={getSkillLevelOptions(activeCardType)} />
         {fixed && <p className="st-hint">점수와 등급은 고정 1옵을 제외한 기준이에요.</p>}
       </section>
+      <KakaoAdFitMobileResultBanner enabled />
       <section className="st-card">
         <h2>시뮬 설정</h2>
         {fixed && <div className="st-lock">고정 1옵

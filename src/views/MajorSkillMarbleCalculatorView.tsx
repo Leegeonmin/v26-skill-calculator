@@ -493,7 +493,6 @@ export default function MajorSkillMarbleCalculatorView({
         </details>
       </section>
       <KakaoAdFitSkillScoreBanner enabled />
-      <KakaoAdFitMobileMidBanner enabled />
       <div className="bulb-summary">
         <ScoreHero label={currentScore == null ? "변경 대상" : changeSlot + "번 · " + changeSlotData.skill?.name}
           value={currentScore == null ? "—" : formatScore(currentScore)}
@@ -548,6 +547,7 @@ export default function MajorSkillMarbleCalculatorView({
             <small>후보 수 기준이며 실제 획득 확률과 다를 수 있어요.</small>
           </div>}
         </section>
+        <KakaoAdFitMobileMidBanner enabled />
         <section className="st-card" id="bulb-results">
           <div className="st-row"><h2>교체 후보</h2><span className="st-chip">교체 후 Lv.{marbleResultLevel}</span></div>
           <div className="st-seg">

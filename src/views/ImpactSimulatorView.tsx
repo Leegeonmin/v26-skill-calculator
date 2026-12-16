@@ -1,4 +1,4 @@
-import { KakaoAdFitSkillScoreBanner } from "../components/KakaoAdFitFixedBanner";
+import { KakaoAdFitMobileResultBanner, KakaoAdFitSkillScoreBanner } from "../components/KakaoAdFitFixedBanner";
 import { useRollPreview } from "../components/useRollPreview";
 import { SimulationSkills } from "../components/SimulationSkills";
 import { ScoreHero, SkillPicker, Odds, Points } from "../components/SkillTools";
@@ -80,6 +80,7 @@ export default function ImpactSimulatorView({
           levels={[level1, level2, level3]} setters={[undefined, setLevel2, setLevel3]} options={[5,6,7,8]} />
         <Points label="1옵 포함 총점" value={done ? Number(totalScore) + (skillScores.skill1 ?? 0) : null} />
       </section>
+      <KakaoAdFitMobileResultBanner enabled />
       <section className="st-card">
         <h2>고정 스킬 설정</h2>
         <p className="st-hint">1옵을 유지하고 2·3번만 변경해요.</p>

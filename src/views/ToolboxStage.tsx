@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import {
   KakaoAdFitMobileMidBanner,
-  KakaoAdFitMobileResultBanner,
   KakaoAdFitSkillScoreBanner,
 } from "../components/KakaoAdFitFixedBanner";
 import CalculatorView from "./CalculatorView";
@@ -588,7 +587,6 @@ export default function ToolboxStage({
               ) : toolView === "impactChange" ? (
                 <div className="st-flow">
                   {impactControlCard}
-                  <KakaoAdFitMobileMidBanner enabled />
                 </div>
               ) : null}
 
@@ -725,7 +723,6 @@ export default function ToolboxStage({
             <>
               {scoreCard}
               {challenge}
-              <KakaoAdFitMobileResultBanner enabled />
             </>
           ) : (
           <>
@@ -759,8 +756,6 @@ export default function ToolboxStage({
               <strong>{gameData ? totalScore : "-"}</strong>
             </div>
           )}
-
-          <KakaoAdFitMobileResultBanner enabled />
 
           <div className="result-stat">
             <span>{toolView === "calculator" && activeCardType === "impact" ? "등급 · 1옵 제외" : "등급"}</span>
@@ -814,7 +809,6 @@ export default function ToolboxStage({
             </div>)}
           </details>
         )}
-        {toolView !== "calculator" && toolView !== "majorSkillMarble" && <KakaoAdFitMobileResultBanner enabled />}
       </main>
 
     </div>

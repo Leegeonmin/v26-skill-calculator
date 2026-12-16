@@ -760,10 +760,10 @@ export default function LineupSkillView({
             {!editing && <input type="search" aria-label="라인업 검색" placeholder="선수·보직·스킬 검색" value={deckQuery} onChange={e=>{setDeckQuery(e.target.value);setFocus(null)}}/>}
           </div>
           {!visible.length && <p className="ld-heading">검색 결과가 없습니다.</p>}
-          {visible.map(row => {
+          {visible.flatMap((row, position) => {
             const {player:p,index,gap} = row;
             const active = wide ? row === current : focus === index;
-            return <div key={p.sourceRow} className="ld-entry">
+            const entry = <div key={p.sourceRow} className="ld-entry">
               <button className={"ld-player"+(row===best?" ld-best":row===weak?" ld-weak":"")+(active?" ld-active":"")}
                 aria-expanded={active} onClick={()=>selectPlayer(active && !wide?null:index)}>
                 <span className="ld-pos">{role==="pitcher"?p.position:(index+1)+"번"}</span>
@@ -785,7 +785,10 @@ export default function LineupSkillView({
                 </span>
               </button>
               {active && !wide && editor()}
-            </div>
+            </div>;
+            return position === 2 && visible.length > 3
+              ? [entry, <KakaoAdFitMobileMidBanner key="lineup-mid" enabled />]
+              : [entry];
           })}
         </section>
         {wide && current && editor()}
@@ -851,6 +854,5 @@ export default function LineupSkillView({
           )}
 
     <p className="st-hint">{authenticated?"Google 계정":"이 브라우저"}에 투수와 타자 라인업을 각각 1개씩 저장해요.</p>
-    <KakaoAdFitMobileMidBanner enabled />
   </main>;
 }

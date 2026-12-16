@@ -257,7 +257,6 @@ export default function CalculatorView({
       )}
 
       {pcInlineAd}
-      {mobileMidAd}
       <div className={mobileScore ? "mobile-live-summary cut-combo" : "mobile-live-summary"}>
         <div className="mobile-live-summary-head">
           <strong>{mobileScore ? "현재 조합" : "현재 결과"}</strong>
@@ -315,6 +314,7 @@ export default function CalculatorView({
         </div>
         {mobileScore}
       </div>
+      {mobileMidAd}
 
       <div className="skill-grid">
         {[

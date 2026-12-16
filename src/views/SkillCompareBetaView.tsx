@@ -510,6 +510,7 @@ export default function SkillCompareBetaView() {
             <div><small>변경 후보</small><strong>{comparedRight.total.toFixed(2)}</strong></div>
           </div>
         </ScoreHero>
+        <KakaoAdFitMobileMidBanner enabled />
         <div className="st-pair st-compare">
           {(["left", "right"] as const).map(side => {
             const left = side === "left";
@@ -547,7 +548,6 @@ export default function SkillCompareBetaView() {
           }}>↔ 서로 바꾸기</button>
         </div>
       </>}
-      <KakaoAdFitMobileMidBanner enabled />
     </main>
   );
 }

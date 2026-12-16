@@ -168,6 +168,11 @@
 }
 .st-badge { background: #ffffff1c; color: white; }
 .st-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; align-items: start; }
+@media (max-width: 900px) {
+  .st-pair:has(> .kakao-adfit-mobile-mid-banner) { grid-template-columns: minmax(0,1fr); }
+  .st-page > .st-hero + .kakao-adfit-mobile-mid-banner { margin-top: 14px; }
+  .ld-list > .kakao-adfit-mobile-mid-banner { margin-block: 16px; }
+}
 .st-compare { margin: 18px 0; }
 .st-card { padding: 22px 24px; min-width: 0; }
 .st-head { padding-bottom: 15px; border-bottom: 1px solid var(--line); }

@@ -405,11 +405,11 @@ export default function SkillMarbleCalculatorView({
           )}
       </section>
       <KakaoAdFitSkillScoreBanner enabled />
-      <KakaoAdFitMobileMidBanner enabled />
       <ScoreHero label="점수가 높아질 확률" value={result ? formatProbability(result.betterProbability) : "—"}
         unit="" note={result ? "기존 2·3번 합계보다 1점 초과 상승" : "고정 1옵과 2·3번 스킬을 선택해 주세요."}>
         <small>기대 점수</small><strong>{result ? formatScore(result.expectedScore) + "점" : "—"}</strong>
       </ScoreHero>
+      <KakaoAdFitMobileMidBanner enabled />
       <div className="st-pair">
         <section className="st-card">
           <div className="st-row st-head"><h2>기존 스킬</h2><span className="st-chip">1번 고정</span></div>
