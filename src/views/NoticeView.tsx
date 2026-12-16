@@ -65,7 +65,9 @@ export default function NoticeView({ themeAction, onGoHome }: NoticeViewProps) {
               <article key={`${item.date}-${item.title}`} className="notice-item">
                 <span>{item.date}</span>
                 <strong>{item.title}</strong>
-                <p>{item.body}</p>
+                {item.body.split("\n\n").map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
               </article>
             ))}
           </div>
