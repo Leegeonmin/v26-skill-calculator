@@ -84,7 +84,7 @@ export async function ensureProfile(session: Session | null) {
 
   const { data: existingProfile, error: fetchError } = await supabase
     .from("profiles")
-    .select("id, display_name")
+    .select("display_name, avatar_url, provider")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -94,6 +94,14 @@ export async function ensureProfile(session: Session | null) {
 
   const currentDisplayName = existingProfile?.display_name?.trim() || null;
   const nextDisplayName = currentDisplayName ?? generateRandomNickname();
+  if (
+    existingProfile &&
+    existingProfile.display_name === nextDisplayName &&
+    existingProfile.avatar_url === avatarUrl &&
+    existingProfile.provider === provider
+  ) {
+    return;
+  }
 
   const payload = {
     id: user.id,
