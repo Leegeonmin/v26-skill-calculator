@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { ToolUsageContext } from "../lib/toolUsage";
+import { useContext, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getGameDataSet } from "../data/gameData";
 import { SKILL_GRADE_COLORS } from "../data/uiColors";
@@ -481,6 +482,7 @@ function SectionIcon({ kind }: { kind: "season" | "participation" | "leaderboard
 }
 
 export default function RankingView({ authSession, supabaseReady }: RankingViewProps) {
+  const trackToolUse = useContext(ToolUsageContext);
   const [currentSeason, setCurrentSeason] = useState<Season | null>(null);
   const [entry, setEntry] = useState<SeasonEntry | null>(null);
   const [todayRollLogId, setTodayRollLogId] = useState<string | null>(null);
@@ -800,6 +802,7 @@ export default function RankingView({ authSession, supabaseReady }: RankingViewP
       const joinCategory = currentSeason.competition_category ?? participationCategory;
       const { skillSet, score } = buildInitialSkillSet(joinCategory);
       const nextEntry = await joinSeason(joinCategory, skillSet, score);
+      trackToolUse("join_season");
       const snapshot = await getRankingHomeSnapshot(currentSeason.competition_category ?? leaderboardCategory);
 
       setEntry(nextEntry);
@@ -866,6 +869,7 @@ export default function RankingView({ authSession, supabaseReady }: RankingViewP
       });
 
       setPendingRoll(nextPendingRoll);
+      trackToolUse("roll");
       setRolledSkillSet(nextSkillSet);
       setRolledScore(nextScore);
     } catch (nextError) {
@@ -883,6 +887,7 @@ export default function RankingView({ authSession, supabaseReady }: RankingViewP
 
     try {
       const nextEntry = await resolvePendingDailyRankRoll(entry.id, selectedResult);
+      trackToolUse("submit_result");
       const snapshot = await getRankingHomeSnapshot(activeLeaderboardCategory);
 
       setEntry(nextEntry);

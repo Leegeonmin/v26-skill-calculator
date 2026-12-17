@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { ToolUsageContext } from "../lib/toolUsage";
+import { useContext, useEffect, useState } from "react";
 import { SkillPicker, SkillRow } from "../components/SkillTools";
 import { lineupTargets } from "../utils/lineupTargets";
 import { TARGETS } from "../utils/rankingChallenge";
@@ -518,6 +519,7 @@ export default function LineupSkillView({
     media.addEventListener("change",sync);
     return () => media.removeEventListener("change",sync);
   },[]);
+  const trackToolUse = useContext(ToolUsageContext);
   const [goal, setGoal] = useState(2);
   const [sortLow, setSortLow] = useState(false);
   const [focus, setFocus] = useState<number | null>(null);
@@ -555,12 +557,14 @@ export default function LineupSkillView({
 
   function selectPlayer(index: number | null) {
     setFocus(index);
+    if (!editing && upload && index !== null) trackToolUse("load_lineup");
     if (!wide && index !== null) requestAnimationFrame(() => {
       document.querySelector(".ld-entry:has(.ld-editor)")?.scrollIntoView({ block: "start" });
     });
   }
 
   function switchDeck(next: LineupSkillRole) {
+    if (next !== role && saved.some(item => item.role === next)) trackToolUse("load_lineup");
     setDeckFilter(next);
     setValidationMessage(null);
     setFocus(null);
@@ -574,6 +578,7 @@ export default function LineupSkillView({
     setFocus(current.index);
     setValidationMessage(null);
     update();
+    trackToolUse("edit_lineup");
   }
 
   function cancel() {
@@ -828,6 +833,7 @@ export default function LineupSkillView({
                       className="public-lineup-saved-row public-lineup-review-row"
                       onClick={() => {
                         onSelectSnapshot(upload);
+                        trackToolUse("load_lineup");
                         switchDeck(upload.role);
                       }}
                     >

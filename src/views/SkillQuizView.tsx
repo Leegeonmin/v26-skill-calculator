@@ -1,5 +1,6 @@
+import { ToolUsageContext } from "../lib/toolUsage";
 import type { Session } from "@supabase/supabase-js";
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import {
   KakaoAdFitMobileMidBanner,
   KakaoAdFitPcSideBanner,
@@ -360,6 +361,7 @@ export default function SkillQuizView({
 }: SkillQuizViewProps) {
   const season = useMemo(() => getSeasonInfo(), []);
   const seasonRecordKey = `${SEASON_RECORD_KEY_PREFIX}${season.key}:${season.rule.id}`;
+  const trackToolUse = useContext(ToolUsageContext);
   const [phase, setPhase] = useState<QuizPhase>("start");
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -462,6 +464,7 @@ export default function SkillQuizView({
       ? 200 + Math.floor(remainingSeconds * 10) + (nextCombo >= 3 ? 30 : 0)
       : 0;
 
+    if (side !== null) trackToolUse("answer");
     setSelectedSide(side);
     setLastCorrect(isCorrect);
     setAnsweredCount((current) => current + 1);

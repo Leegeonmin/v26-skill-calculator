@@ -1,3 +1,4 @@
+import { useToolResult } from "../lib/toolUsage";
 import { useMemo, useState, type ReactNode } from "react";
 import { KakaoAdFitMobileMidBanner } from "../components/KakaoAdFitFixedBanner";
 import {
@@ -110,6 +111,7 @@ export default function TrainingRedistributionView({
     [cardType, lowStats, playerType, targetSum]
   );
 
+  useToolResult("calculate", [cardType, playerType, targetSum].join("/"));
   const handleCardTypeChange = (nextCardType: TrainingCardType) => {
     setCardType(nextCardType);
   };

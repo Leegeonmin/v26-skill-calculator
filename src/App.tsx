@@ -1,3 +1,4 @@
+import { createToolUsageTracker, ToolUsageContext } from "./lib/toolUsage";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { CARD_TYPE_LABELS } from "./data/cardTypes";
@@ -299,6 +300,7 @@ function App() {
       ? (requestedView as ToolView)
       : DEFAULT_VIEW;
   });
+  const trackToolUse = useMemo(() => createToolUsageTracker(toolView), [toolView]);
   const [theme, setTheme] = useState<ThemePreference>(() => {
     if (typeof window === "undefined") {
       return "light";
@@ -765,6 +767,7 @@ function App() {
       scoreTable: gameData.scoreTable,
     });
 
+    trackToolUse("simulate");
     setSimRollCount((count) => count + 1);
     setSimBestScore((bestScore) =>
       bestScore === null ? nextTotalScore : Math.max(bestScore, nextTotalScore)
@@ -828,6 +831,7 @@ function App() {
     setSkill1(finalSkillIds[0]);
     setSkill2(finalSkillIds[1]);
     setSkill3(finalSkillIds[2]);
+    trackToolUse("simulate");
     setSimRollCount((count) => count + tryCount);
     setSimBestScore(bestScoreInRun);
     setSimAutoRollOccurrenceCount(tryCount);
@@ -937,6 +941,7 @@ function App() {
     setSkill1(result.skillIds[0]);
     setSkill2(result.skillIds[1]);
     setSkill3(result.skillIds[2]);
+    trackToolUse("simulate");
     setImpactSessionRollCount((count) => count + result.rollCount);
     setImpactLastSuccessRollCount(result.success ? result.rollCount : null);
 
@@ -1112,6 +1117,7 @@ function App() {
     const nextSourceRow =
       currentPlayers.reduce((maxRow, player) => Math.max(maxRow, player.sourceRow), 0) + 1;
     const nextPlayers = [...currentPlayers, createManuallineupPlayer(role, nextSourceRow)];
+    trackToolUse("edit_lineup");
     const summary = calculateLineupSkillSummary(nextPlayers);
     setlineupDraftRole(role);
     setlineupDraftPlayers(nextPlayers);
@@ -1490,6 +1496,7 @@ function App() {
           <KakaoAdFitMobileTopBanner enabled={shouldShowKakaoAdFit} />
           {authError && <p className="auth-error">{authError}</p>}
 
+          <ToolUsageContext.Provider key={toolView} value={trackToolUse}>
           <Suspense fallback={null}>
           {toolView === "home" ? (
             <HomeView
@@ -1623,6 +1630,7 @@ function App() {
             />
           )}
           </Suspense>
+          </ToolUsageContext.Provider>
         </AppChrome>
 
         <KakaoAdFitFixedBanner

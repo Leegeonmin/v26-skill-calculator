@@ -1,3 +1,4 @@
+import { useToolResult } from "../lib/toolUsage";
 import { ToolHeading } from "../components/SkillTools";
 import { useMemo, useState } from "react";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
@@ -178,6 +179,9 @@ export default function ToolboxStage({
     toolView,
     complete: false,
   });
+  useToolResult("calculate", toolView === "calculator" && typeof totalScore === "number"
+    ? [mode, activeCardType, resolvedSkill1, level1, resolvedSkill2, level2, resolvedSkill3, level3].join("/")
+    : null);
   const advancedSimulatorSkills = getAdvancedSkillChangeSkillPool(filteredSkills, activeCardType);
   const simulatorSetupComplete =
     toolView === "simulator" &&

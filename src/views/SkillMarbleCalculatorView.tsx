@@ -1,3 +1,4 @@
+import { useToolResult } from "../lib/toolUsage";
 import { useEffect, useMemo, useState } from "react";
 import { SkillRow, SkillPicker, ScoreHero, Points } from "../components/SkillTools";
 import { KakaoAdFitSkillScoreBanner, KakaoAdFitMobileMidBanner } from "../components/KakaoAdFitFixedBanner";
@@ -271,6 +272,9 @@ export default function SkillMarbleCalculatorView({
     hitterPositionGroup,
     mode: marbleMode,
   });
+  useToolResult("calculate", result
+    ? [mode, marbleMode, resolvedSkill1, resolvedSkill2, resolvedSkill3, level2, level3, result.betterProbability].join("/")
+    : null);
   const handLabel = mode === "hitter" ? "타석" : "투구손";
   const battingSideLabel =
     hitterBattingSide === "switch" ? "양타" : hitterBattingSide === "left" ? "좌타" : "우타";

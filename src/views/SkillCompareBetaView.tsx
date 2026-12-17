@@ -1,3 +1,4 @@
+import { useToolResult } from "../lib/toolUsage";
 import { ToolHeading, ScoreHero, SkillRow, SkillPicker, Points, Odds } from "../components/SkillTools";
 import { useMemo, useState } from "react";
 import { KakaoAdFitMobileMidBanner } from "../components/KakaoAdFitFixedBanner";
@@ -426,6 +427,7 @@ export default function SkillCompareBetaView() {
   }
 
   const ready = !leftCombinationStatus && !rightCombinationStatus;
+  useToolResult("compare", ready ? "ready" : null);
   return (
     <main className="st-page">
       <ToolHeading view="skillCompareBeta" title="고스변 점수 비교" reset={() => {

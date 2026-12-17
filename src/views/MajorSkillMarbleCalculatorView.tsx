@@ -1,3 +1,4 @@
+import { useToolResult } from "../lib/toolUsage";
 import { useEffect, useMemo, useState } from "react";
 import "./MajorMarble.css";
 import { SkillRow, SkillPicker, ScoreHero } from "../components/SkillTools";
@@ -288,6 +289,9 @@ export default function MajorSkillMarbleCalculatorView({
     changeSlotData.skillId && changeSlotData.skill?.grade === "major"
       ? getSkillScore(gameData, changeSlotData.skillId, changeSlotData.level)
       : null;
+  useToolResult("calculate", currentScore !== null
+    ? [mode, cardType, changeSlot, resolvedSkill1, resolvedSkill2, resolvedSkill3, level1, level2, level3, currentScore].join("/")
+    : null);
   const marbleResultLevel = getDefaultLevels(cardType)[changeSlot - 1];
   const candidates = useMemo<CandidateSkill[]>(() => {
     if (currentScore == null) {
