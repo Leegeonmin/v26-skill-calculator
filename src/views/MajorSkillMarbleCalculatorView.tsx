@@ -1,5 +1,6 @@
 import { useToolResult } from "../lib/toolUsage";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { useFormState } from "../components/useFormState";
 import "./MajorMarble.css";
 import { SkillRow, SkillPicker, ScoreHero } from "../components/SkillTools";
 import { KakaoAdFitSkillScoreBanner, KakaoAdFitMobileMidBanner } from "../components/KakaoAdFitFixedBanner";
@@ -29,6 +30,7 @@ import {
 } from "../utils/hitterSkillFilters";
 
 interface MajorSkillMarbleCalculatorViewProps {
+  formKey: string;
   mode: CalculatorMode;
   cardType: CardType;
   cardTypeOptions: Array<{ value: CardType; label: string }>;
@@ -187,6 +189,7 @@ function getSlotData(input: {
 }
 
 export default function MajorSkillMarbleCalculatorView({
+  formKey,
   mode,
   cardType,
   cardTypeOptions,
@@ -214,10 +217,10 @@ export default function MajorSkillMarbleCalculatorView({
   onPitcherStaminaRangeChange,
   onCardTypeChange,
 }: MajorSkillMarbleCalculatorViewProps) {
-  const [preferredSlot, setPreferredSlot] = useState<ChangeSlot>(1);
+  const [preferredSlot, setPreferredSlot] = useFormState<ChangeSlot>(formKey, 1);
   const [tableSetterRunRange, setTableSetterRunRange] =
-    useState<HitterTableSetterRunRange>("142-plus");
-  const [fiveToolRange, setFiveToolRange] = useState<HitterFiveToolRange>("275-299");
+    useFormState<HitterTableSetterRunRange>(formKey, "142-plus");
+  const [fiveToolRange, setFiveToolRange] = useFormState<HitterFiveToolRange>(formKey, "275-299");
   const skillLevelOptions = useMemo(() => getSkillLevelOptions(cardType), [cardType]);
   const skillPool = useMemo(
     () =>
@@ -341,7 +344,7 @@ export default function MajorSkillMarbleCalculatorView({
   const lowerSkills = candidates
     .filter((candidate) => candidate.score < (currentScore ?? 0))
     .sort((a, b) => b.score - a.score || a.skill.name.localeCompare(b.skill.name));
-  const [preferLower, setPreferLower] = useState(false);
+  const [preferLower, setPreferLower] = useFormState(formKey, false);
   const lower = lowerSkills.length > 0 && (preferLower || higherSkills.length === 0);
   const shown = lower ? lowerSkills : higherSkills;
   const upPercent = candidates.length ? 100 * higherSkills.length / candidates.length : 0;
@@ -392,7 +395,7 @@ export default function MajorSkillMarbleCalculatorView({
           </div>
         </div>
 
-        <details>
+        <details key={formKey}>
           <summary>세부 조건 <span>{[hand,...conditions].join(" · ")}</span></summary>
           <div className="bulb-settings">
         <div className="control-section">
@@ -509,7 +512,7 @@ export default function MajorSkillMarbleCalculatorView({
         </ScoreHero>
       </div>
       <div className="st-pair bulb-pair">
-        <section className="st-card">
+        <section className="st-card" key={formKey}>
           <div className="st-row">
             <h2>보유 스킬</h2>
             {currentScore != null && <a className="bulb-jump" href="#bulb-results">후보 보기 ↓</a>}

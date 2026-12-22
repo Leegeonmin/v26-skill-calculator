@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
+import { useFormState } from "./useFormState";
 import type { SkillMeta } from "../types";
 
-export function useRollPreview(pool: SkillMeta[]) {
-  const [preview, setPreview] = useState<SkillMeta[] | null>(null);
+export function useRollPreview(pool: SkillMeta[], formKey = "") {
+  const [preview, setPreview] = useFormState<SkillMeta[] | null>(formKey, null);
   const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useLayoutEffect(() => () => window.clearTimeout(timer.current), [formKey]);
 
   function roll(complete: () => void, duration = 720) {
     if (preview || !pool.length) return;

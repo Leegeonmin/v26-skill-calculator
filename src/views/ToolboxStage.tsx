@@ -202,9 +202,10 @@ export default function ToolboxStage({
   const cardTypeLabel =
     cardTypeOptions.find((option) => option.value === activeCardType)?.label ?? activeCardType;
   const [resetKey, setResetKey] = useState(0);
+  const formKey = `${mode}:${activeCardType}:${resetKey}`;
   const challenge = toolView === "calculator" && gameData && activeCardType !== "allStar" ? (
     <RankingChallenge
-      key={mode + activeCardType + resetKey}
+      key={formKey}
       mode={mode}
       card={activeCardType}
       label={cardTypeLabel}
@@ -455,8 +456,7 @@ export default function ToolboxStage({
         setSimulatorSetupState({ toolView, complete: false });
       }} />}
       <main className={toolView === "calculator" ? "layout-grid calculator-layout" : "st-body"}>
-        <section key={toolView === "calculator" ? "calculator" : mode + activeCardType + resetKey}
-          className={toolView === "calculator" ? "calculator-shell" : "st-flow"}>
+        <section className={toolView === "calculator" ? "calculator-shell" : "st-flow"}>
           {toolView === "calculator" ? (
             <>
               <div className="input-config-card calculator-config-card">
@@ -547,7 +547,7 @@ export default function ToolboxStage({
                 </div>
               ) : (
                 <CalculatorView
-                  key={mode + activeCardType + resetKey}
+                  formKey={formKey}
                   gameData={gameData}
                   activeCardType={activeCardType}
                   resultGradeColor={resultGradeColor}
@@ -572,7 +572,6 @@ export default function ToolboxStage({
                   setLevel3={setLevel3}
                   getSkillScoreLabel={getSkillScoreLabel}
                   mobileScore={scoreCard}
-                  mobileMidAd={<KakaoAdFitMobileMidBanner enabled />}
                   pcInlineAd={<KakaoAdFitSkillScoreBanner enabled />}
                 />
               )}
@@ -637,6 +636,7 @@ export default function ToolboxStage({
                 ) : null
               ) : toolView === "skillMarble" ? (
                 <SkillMarbleCalculatorView
+                  formKey={formKey}
                   mode={mode}
                   hitterPositionGroup={hitterPositionGroup}
                   hitterBattingSide={hitterBattingSide}
@@ -664,6 +664,7 @@ export default function ToolboxStage({
                 />
               ) : toolView === "majorSkillMarble" ? (
                 <MajorSkillMarbleCalculatorView
+                  formKey={formKey}
                   mode={mode}
                   cardType={visibleCardType}
                   cardTypeOptions={majorMarbleCardTypeOptions}
@@ -694,6 +695,7 @@ export default function ToolboxStage({
                 />
               ) : (
                 <ImpactSimulatorView
+                  formKey={formKey}
                   level1={level1}
                   percent={scoreAtLeastPercentLabel} rolls={expectedRollsLabel}
                   judgeGrade={judgeGrade}

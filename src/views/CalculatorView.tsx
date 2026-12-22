@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
+import { useFormState } from "../components/useFormState";
+import { useCalculatorAd } from "../lib/useCalculatorAd";
+import { KakaoAdFitMobileMidBanner } from "../components/KakaoAdFitFixedBanner";
 import SkillSelect from "../components/SkillSelect";
 import type { GameDataSet } from "../data/gameData";
 import type { CardType, SkillLevel, SkillMeta } from "../types";
@@ -19,6 +22,7 @@ type MobileSkillDraft = {
 };
 
 interface CalculatorViewProps {
+  formKey: string;
   gameData: GameDataSet;
   activeCardType: CardType;
   resultGradeColor: string;
@@ -50,7 +54,6 @@ interface CalculatorViewProps {
   setLevel2: (level: SkillLevel) => void;
   setLevel3: (level: SkillLevel) => void;
   getSkillScoreLabel: (score: number | undefined) => string;
-  mobileMidAd?: ReactNode;
   pcInlineAd?: ReactNode;
   mobileScore?: ReactNode;
 }
@@ -68,6 +71,7 @@ function getMobileDefaultLevel(cardType: CardType, selectedCount: number): Skill
 }
 
 export default function CalculatorView({
+  formKey,
   gameData,
   activeCardType,
   resultGradeColor,
@@ -91,7 +95,6 @@ export default function CalculatorView({
   setLevel2,
   setLevel3,
   getSkillScoreLabel,
-  mobileMidAd,
   pcInlineAd,
   mobileScore,
 }: CalculatorViewProps) {
@@ -139,7 +142,7 @@ export default function CalculatorView({
       skillScores.skill3,
     ]
   );
-  const [mobileKeyword, setMobileKeyword] = useState("");
+  const [mobileKeyword, setMobileKeyword] = useFormState(formKey, "");
 
   useEffect(() => {
     if (skillLevelOptions.includes(level1)) {
@@ -177,6 +180,8 @@ export default function CalculatorView({
   );
 
   const shouldShowMobileBuilder = currentSkills.length < 3;
+  const { eligible, above, unit } = useCalculatorAd(!shouldShowMobileBuilder);
+  const mobileMidAd = <KakaoAdFitMobileMidBanner enabled={eligible} unit={unit} />;
 
   const applyMobileSkills = (nextSkills: MobileSkillDraft[]) => {
     const [skillA, skillB, skillC] = nextSkills;
@@ -202,8 +207,9 @@ export default function CalculatorView({
 
   return (
     <>
+      {above && mobileMidAd}
       {shouldShowMobileBuilder && (
-        <div className="mobile-calc-builder">
+        <div className="mobile-calc-builder" key={formKey}>
           <div className="mobile-calc-search">
             <div className="calc-search-head"><strong>스킬 선택 · Lv.{nextLevel} 점수순</strong><span>{currentSkills.length} / 3</span></div>
             <div className="skill-search-wrap">
@@ -257,6 +263,7 @@ export default function CalculatorView({
       )}
 
       {pcInlineAd}
+      {!above && mobileMidAd}
       <div className={mobileScore ? "mobile-live-summary cut-combo" : "mobile-live-summary"}>
         <div className="mobile-live-summary-head">
           <strong>{mobileScore ? "현재 조합" : "현재 결과"}</strong>
@@ -314,9 +321,7 @@ export default function CalculatorView({
         </div>
         {mobileScore}
       </div>
-      {mobileMidAd}
-
-      <div className="skill-grid">
+      <div className="skill-grid" key={"skills:" + formKey}>
         {[
           { id: resolvedSkill1, level: level1, setLevel: setLevel1, setSkill: setSkill1, score: skillScores.skill1 },
           { id: resolvedSkill2, level: level2, setLevel: setLevel2, setSkill: setSkill2, score: skillScores.skill2 },

@@ -306,8 +306,11 @@ function App() {
       return "light";
     }
 
-    const storedTheme = window.localStorage.getItem("v26-theme");
-    return storedTheme === "dark" ? "dark" : "light";
+    try {
+      return window.localStorage.getItem("v26-theme") === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
   });
   const [mode, setMode] = useState<CalculatorMode>(DEFAULT_MODE);
   const [hitterPositionGroup, setHitterPositionGroup] =
@@ -497,7 +500,11 @@ function App() {
   const authDisplayName = getDisplayNameFromSession(authSession);
 
   useEffect(() => {
-    window.localStorage.setItem("v26-theme", theme);
+    try {
+      window.localStorage.setItem("v26-theme", theme);
+    } catch {
+      // Keep the current theme in memory if browser storage is disabled.
+    }
   }, [theme]);
 
   useEffect(() => {
@@ -1492,12 +1499,13 @@ function App() {
           supabaseReady={supabaseReady}
           themeAction={themeToggle}
         />
+        {/* Mount shared and lazy tool banners together for one initial AdFit scan. */}
+        <Suspense fallback={null}>
         <AppChrome>
           <KakaoAdFitMobileTopBanner enabled={shouldShowKakaoAdFit} />
           {authError && <p className="auth-error">{authError}</p>}
 
           <ToolUsageContext.Provider key={toolView} value={trackToolUse}>
-          <Suspense fallback={null}>
           {toolView === "home" ? (
             <HomeView
               onSelectView={handleToolViewChange}
@@ -1629,7 +1637,6 @@ function App() {
               resetImpactChangeSession={resetImpactChangeSession}
             />
           )}
-          </Suspense>
           </ToolUsageContext.Provider>
         </AppChrome>
 
@@ -1637,6 +1644,7 @@ function App() {
           enabled={shouldShowKakaoAdFit}
           showSide={toolView !== "skillQuiz"}
         />
+        </Suspense>
       </div>
     </div>
   );

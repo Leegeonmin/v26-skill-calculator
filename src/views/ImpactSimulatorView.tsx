@@ -11,6 +11,7 @@ type SelectedSkillMetaMap = {
 };
 
 interface ImpactSimulatorViewProps {
+  formKey: string;
   percent: string;
   rolls: string;
   judgeGrade: string;
@@ -39,6 +40,7 @@ interface ImpactSimulatorViewProps {
 }
 
 export default function ImpactSimulatorView({
+  formKey,
   percent,
   rolls,
   judgeGrade,
@@ -61,7 +63,7 @@ export default function ImpactSimulatorView({
   resetImpactChangeSession,
   onImpactRoll,
 }: ImpactSimulatorViewProps) {
-  const { preview, roll } = useRollPreview(filteredSkills);
+  const { preview, roll } = useRollPreview(filteredSkills, formKey);
   const done = impactSessionRollCount > 0 && !preview;
   return <>
     <ScoreHero label="2·3번 합계" value={done ? Number(totalScore).toFixed(2) : "—"}
@@ -85,7 +87,7 @@ export default function ImpactSimulatorView({
         <h2>고정 스킬 설정</h2>
         <p className="st-hint">1옵을 유지하고 2·3번만 변경해요.</p>
         <div className="st-lock">1번 고정
-          <SkillPicker label="고정 스킬 1" value={resolvedSkill1} options={filteredSkills}
+          <SkillPicker key={formKey} label="고정 스킬 1" value={resolvedSkill1} options={filteredSkills}
             exclude={[resolvedSkill2, resolvedSkill3]} disabled={!!preview}
             change={id => { setSkill1(id); resetImpactChangeSession(); }} />
         </div>

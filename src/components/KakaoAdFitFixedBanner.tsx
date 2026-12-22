@@ -162,7 +162,10 @@ export function KakaoAdFitMobileTopBanner({ enabled }: KakaoAdFitFixedBannerProp
   );
 }
 
-export function KakaoAdFitMobileMidBanner({ enabled }: KakaoAdFitFixedBannerProps) {
+export function KakaoAdFitMobileMidBanner({
+  enabled,
+  unit = KAKAO_ADFIT_MOBILE_MID_UNIT,
+}: KakaoAdFitFixedBannerProps & { unit?: string }) {
   useKakaoAdFitScript(enabled);
 
   if (!enabled) return null;
@@ -170,7 +173,7 @@ export function KakaoAdFitMobileMidBanner({ enabled }: KakaoAdFitFixedBannerProp
   return (
     <KakaoAdFitSlot
       className="kakao-adfit-mobile-mid-banner"
-      adUnit={KAKAO_ADFIT_MOBILE_MID_UNIT}
+      adUnit={unit}
       width={320}
       height={50}
       slot="mobile_mid"

@@ -1,5 +1,6 @@
 import { useToolResult } from "../lib/toolUsage";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { useFormState } from "../components/useFormState";
 import { SkillRow, SkillPicker, ScoreHero, Points } from "../components/SkillTools";
 import { KakaoAdFitSkillScoreBanner, KakaoAdFitMobileMidBanner } from "../components/KakaoAdFitFixedBanner";
 import type {
@@ -31,6 +32,7 @@ import {
 } from "../utils/hitterSkillFilters";
 
 interface SkillMarbleCalculatorViewProps {
+  formKey: string;
   mode: CalculatorMode;
   hitterPositionGroup: HitterPositionGroup;
   hitterBattingSide: HitterBattingSide;
@@ -162,6 +164,7 @@ function getFilteredSkillReplacement(skill: SkillMeta | undefined, skillPool: Sk
 }
 
 export default function SkillMarbleCalculatorView({
+  formKey,
   mode,
   hitterPositionGroup,
   hitterBattingSide,
@@ -188,8 +191,8 @@ export default function SkillMarbleCalculatorView({
   onMarbleModeChange,
 }: SkillMarbleCalculatorViewProps) {
   const [tableSetterRunRange, setTableSetterRunRange] =
-    useState<HitterTableSetterRunRange>("142-plus");
-  const [fiveToolRange, setFiveToolRange] = useState<HitterFiveToolRange>("275-299");
+    useFormState<HitterTableSetterRunRange>(formKey, "142-plus");
+  const [fiveToolRange, setFiveToolRange] = useFormState<HitterFiveToolRange>(formKey, "275-299");
   const marbleSkillPool = useMemo(
     () =>
       getSkillsForPlayerSide(
@@ -414,7 +417,7 @@ export default function SkillMarbleCalculatorView({
         <small>기대 점수</small><strong>{result ? formatScore(result.expectedScore) + "점" : "—"}</strong>
       </ScoreHero>
       <KakaoAdFitMobileMidBanner enabled />
-      <div className="st-pair">
+      <div className="st-pair" key={formKey}>
         <section className="st-card">
           <div className="st-row st-head"><h2>기존 스킬</h2><span className="st-chip">1번 고정</span></div>
           {[
