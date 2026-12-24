@@ -1499,13 +1499,12 @@ function App() {
           supabaseReady={supabaseReady}
           themeAction={themeToggle}
         />
-        {/* Mount shared and lazy tool banners together for one initial AdFit scan. */}
-        <Suspense fallback={null}>
         <AppChrome>
           <KakaoAdFitMobileTopBanner enabled={shouldShowKakaoAdFit} />
           {authError && <p className="auth-error">{authError}</p>}
 
           <ToolUsageContext.Provider key={toolView} value={trackToolUse}>
+          <Suspense fallback={null}>
           {toolView === "home" ? (
             <HomeView
               onSelectView={handleToolViewChange}
@@ -1637,6 +1636,7 @@ function App() {
               resetImpactChangeSession={resetImpactChangeSession}
             />
           )}
+          </Suspense>
           </ToolUsageContext.Provider>
         </AppChrome>
 
@@ -1644,7 +1644,6 @@ function App() {
           enabled={shouldShowKakaoAdFit}
           showSide={toolView !== "skillQuiz"}
         />
-        </Suspense>
       </div>
     </div>
   );

@@ -195,6 +195,15 @@ body.has-fixed-adfit-ad:not(.adfit-unavailable) { padding-bottom: calc(114px + e
   .calculator-page .card-label-full { display: none; }
   .calculator-page .card-label-short { display: inline; }
 }
+@media (min-width: 320px) and (max-width: 339px) {
+  /* Let the 320px creative use the page gutters on narrow phones. */
+  body .app-body :is(.kakao-adfit-mobile-top-banner, .kakao-adfit-mobile-mid-banner) {
+    width: 320px;
+    max-width: none;
+    margin-inline: calc(50% - 160px);
+    border-radius: 0;
+  }
+}
 @media (max-width: 900px) {
   body.has-fixed-adfit-ad:not(.adfit-unavailable) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
   .app-body:has(.calculator-page) { padding-top: 0; }

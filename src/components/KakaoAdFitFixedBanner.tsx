@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 const KAKAO_ADFIT_SCRIPT_SRC = "https://t1.kakaocdn.net/kas/static/ba.min.js";
 const KAKAO_ADFIT_BOTTOM_UNIT = "DAN-liZUYElBnSJmrdve";
@@ -8,7 +8,10 @@ const KAKAO_ADFIT_MOBILE_TOP_UNIT = "DAN-mzOAh4ii66DEoLwq";
 const KAKAO_ADFIT_MOBILE_MID_UNIT = "DAN-dEaKCISEB3UejEIK";
 const KAKAO_ADFIT_MOBILE_RESULT_UNIT = "DAN-ufyRY1ZyXA1FMu6d";
 const KAKAO_ADFIT_SKILL_SCORE_UNIT = "DAN-Y4fem4VHDrVfc6P3";
-let adFitScriptRefreshFrame: number | null = null;
+const slots = new Set<HTMLElement>();
+const scanned = new WeakSet<HTMLElement>();
+let pending = false;
+let failed = false;
 
 type KakaoAdFitFixedBannerProps = {
   enabled: boolean;
@@ -23,35 +26,51 @@ type KakaoAdFitSlotProps = {
   slot: string;
 };
 
-function useKakaoAdFitScript(enabled: boolean) {
-  useEffect(() => {
-    if (!enabled || typeof document === "undefined") return;
+function needsScan(slot: HTMLElement) {
+  return slot.isConnected && !scanned.has(slot) && slot.getClientRects().length > 0
+    && !slot.querySelector("iframe");
+}
 
-    // Batch slots mounted in the same React commit into one AdFit scan.
-    if (adFitScriptRefreshFrame !== null) return;
+// Batch new visible slots. The SDK scans the document when it executes, so
+// slots mounted during the download are included without a second request.
+function scheduleScan() {
+  if (pending || failed) return;
+  pending = true;
+  window.requestAnimationFrame(() => {
+    if (![...slots].some(needsScan)) {
+      pending = false;
+      return;
+    }
+    loadAdFit(false);
+  });
+}
 
-    adFitScriptRefreshFrame = window.requestAnimationFrame(() => {
-      adFitScriptRefreshFrame = null;
-
-      // AdFit scans the page when its script runs. In this SPA, page-specific
-      // slots are mounted after the first run, so rerun it when a slot appears.
-      document
-        .querySelector<HTMLScriptElement>(`script[src="${KAKAO_ADFIT_SCRIPT_SRC}"]`)
-        ?.remove();
-
-      const script = document.createElement("script");
-      script.async = true;
-      script.type = "text/javascript";
-      script.dataset.v26KakaoAdfit = "true";
-      const updateAdState = (failed: boolean) => {
-        if (script.isConnected) document.body.classList.toggle("adfit-unavailable", failed);
-      };
-      script.onerror = () => updateAdState(true);
-      script.onload = () => updateAdState(false);
-      script.src = KAKAO_ADFIT_SCRIPT_SRC;
-      document.body.appendChild(script);
-    });
-  }, [enabled]);
+function loadAdFit(retry: boolean) {
+  document.querySelector("script[data-v26-kakao-adfit]")?.remove();
+  const script = document.createElement("script");
+  script.async = true;
+  script.dataset.v26KakaoAdfit = "true";
+  script.onload = () => {
+    for (const slot of slots) {
+      if (slot.getClientRects().length) scanned.add(slot);
+    }
+    pending = false;
+  };
+  script.onerror = () => {
+    // Retry only the SDK download, never empty inventory or served ads.
+    if (!retry) {
+      window.setTimeout(() => {
+        if ([...slots].some(needsScan)) loadAdFit(true);
+        else pending = false;
+      }, 1000);
+      return;
+    }
+    failed = true;
+    pending = false;
+    document.body.classList.add("adfit-unavailable");
+  };
+  script.src = KAKAO_ADFIT_SCRIPT_SRC;
+  document.body.appendChild(script);
 }
 
 function KakaoAdFitIns({ adUnit, width, height }: Omit<KakaoAdFitSlotProps, "className">) {
@@ -67,8 +86,25 @@ function KakaoAdFitIns({ adUnit, width, height }: Omit<KakaoAdFitSlotProps, "cla
 }
 
 function KakaoAdFitSlot({ className, adUnit, width, height, slot }: KakaoAdFitSlotProps) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    slots.add(element);
+    const check = () => {
+      if (needsScan(element)) scheduleScan();
+    };
+    const observer = new ResizeObserver(check);
+    observer.observe(element);
+    check();
+    return () => {
+      observer.disconnect();
+      slots.delete(element);
+    };
+  }, [adUnit]);
+
   return (
-    <aside className={className} aria-label="광고">
+    <aside ref={ref} className={className} aria-label="광고">
       <KakaoAdFitIns adUnit={adUnit} width={width} height={height} slot={slot} />
     </aside>
   );
@@ -78,8 +114,6 @@ export default function KakaoAdFitFixedBanner({
   enabled,
   showSide = true,
 }: KakaoAdFitFixedBannerProps) {
-  useKakaoAdFitScript(enabled);
-
   useEffect(() => {
     if (typeof document === "undefined") return;
 
@@ -131,8 +165,6 @@ export function KakaoAdFitPcSideBanner({
   enabled,
   side,
 }: KakaoAdFitFixedBannerProps & { side: "left" | "right" }) {
-  useKakaoAdFitScript(enabled);
-
   if (!enabled) return null;
 
   return (
@@ -147,8 +179,6 @@ export function KakaoAdFitPcSideBanner({
 }
 
 export function KakaoAdFitMobileTopBanner({ enabled }: KakaoAdFitFixedBannerProps) {
-  useKakaoAdFitScript(enabled);
-
   if (!enabled) return null;
 
   return (
@@ -166,8 +196,6 @@ export function KakaoAdFitMobileMidBanner({
   enabled,
   unit = KAKAO_ADFIT_MOBILE_MID_UNIT,
 }: KakaoAdFitFixedBannerProps & { unit?: string }) {
-  useKakaoAdFitScript(enabled);
-
   if (!enabled) return null;
 
   return (
@@ -182,8 +210,6 @@ export function KakaoAdFitMobileMidBanner({
 }
 
 export function KakaoAdFitSkillScoreBanner({ enabled }: KakaoAdFitFixedBannerProps) {
-  useKakaoAdFitScript(enabled);
-
   if (!enabled) return null;
 
   return (
@@ -198,8 +224,6 @@ export function KakaoAdFitSkillScoreBanner({ enabled }: KakaoAdFitFixedBannerPro
 }
 
 export function KakaoAdFitMobileResultBanner({ enabled }: KakaoAdFitFixedBannerProps) {
-  useKakaoAdFitScript(enabled);
-
   if (!enabled) return null;
 
   return (
